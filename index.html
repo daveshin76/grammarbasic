@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2시간 영문법 마스터 · 100 Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Noto+Serif+KR:wght@400;500;700&family=Caveat:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* note paper palette */
+    --paper:#f7f1e3;
+    --paper-2:#efe7d2;
+    --paper-edge:#e6dcc1;
+    --line-rule:#cbd9e8;       /* notebook rule color */
+    --margin-rule:#d96a5e;     /* left red margin line */
+    --ink:#2a241c;
+    --ink-soft:#5b4f3f;
+    --muted:#8a7d6a;
+    --accent:#c84a2c;          /* red marker */
+    --accent-2:#2f6b58;         /* green pen */
+    --accent-3:#dba43a;         /* highlighter yellow */
+    --highlight:rgba(245,210,90,.55); /* highlighter overlay */
+    --highlight-2:rgba(200,74,44,.18);
+    --note-blue:#3a5c8a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-text-size-adjust:100%}
+  html,body{
+    min-height:100%;
+    background:#e8dfc5;
+    color:var(--ink);
+    font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    font-feature-settings:"kern" 1, "calt" 1;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    letter-spacing:-0.005em;
+    word-break:keep-all;
+    line-break:strict;
+  }
+  body{display:flex;align-items:stretch;justify-content:center;min-height:100vh;min-height:100dvh}
+
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:1280px;
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--paper);
+    overflow:hidden;
+  }
+
+  /* ===== NOTE PAPER BACKGROUND ===== */
+  .stage::before{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background-image:
+      /* horizontal ruled lines */
+      repeating-linear-gradient(to bottom,
+        transparent 0,
+        transparent 39px,
+        var(--line-rule) 39px,
+        var(--line-rule) 40px);
+    opacity:.45;
+    z-index:1;
+  }
+  .stage::after{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background-image:
+      /* left red margin line */
+      linear-gradient(to right,
+        transparent 78px,
+        var(--margin-rule) 78px,
+        var(--margin-rule) 79.5px,
+        transparent 79.5px),
+      /* paper grain */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.18'/></svg>"),
+      /* warm vignette */
+      radial-gradient(ellipse at 20% 10%, rgba(218,164,58,.10) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 95%, rgba(190,140,60,.10) 0%, transparent 60%);
+    opacity:.9;
+    mix-blend-mode:multiply;
+    z-index:2;
+  }
+
+  /* slide */
+  .slide{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:80px 60px 110px 110px; /* leave room for red margin */
+    display:none;
+    flex-direction:column;
+    z-index:3;
+    animation:fadeIn .45s ease;
+  }
+  .slide.active{display:flex}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* HUD */
+  .hud{
+    position:fixed;
+    bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;
+    z-index:100;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--ink);
+    background:rgba(247,241,227,.95);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    padding:9px 16px;
+    border:1.5px solid var(--ink);
+    border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);
+  }
+  .hud button{
+    background:none;border:none;cursor:pointer;
+    font-family:inherit;font-size:18px;color:var(--ink);
+    padding:0 8px;line-height:1;
+  }
+  .hud button:hover{color:var(--accent)}
+  .counter{font-weight:600;letter-spacing:.5px}
+  .hud .toc-btn{
+    background:var(--ink);color:var(--paper);
+    border-radius:999px;padding:4px 10px;font-size:10px;
+    letter-spacing:1px;
+  }
+  .progress{
+    position:fixed;top:0;left:0;height:3px;
+    background:var(--accent);width:0%;z-index:101;
+    transition:width .25s ease;
+    box-shadow:0 0 6px rgba(200,74,44,.6);
+  }
+
+  /* slide number / tag (top corners) */
+  .slide-num{
+    position:absolute;top:30px;right:42px;
+    font-family:'Caveat',cursive;
+    font-size:22px;color:var(--accent);
+    letter-spacing:.5px;z-index:6;
+    transform:rotate(-3deg);
+  }
+  .slide-tag{
+    position:absolute;top:34px;left:120px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:2.5px;
+    color:var(--muted);text-transform:uppercase;z-index:6;
+    font-weight:500;
+  }
+  .slide-tag::before{
+    content:"";display:inline-block;
+    width:20px;height:1.5px;background:var(--accent);
+    margin-right:10px;vertical-align:middle;
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  h1.title{
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:clamp(42px,5.6vw,86px);
+    line-height:1.08;
+    letter-spacing:-0.035em;
+    color:var(--ink);
+    word-break:keep-all;
+  }
+  h1.title em{
+    font-style:normal;color:var(--accent);
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;
+  }
+  h2.head{
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:clamp(28px,3.5vw,46px);
+    line-height:1.18;
+    letter-spacing:-0.028em;
+    margin-bottom:28px;
+    color:var(--ink);
+    position:relative;
+    word-break:keep-all;
+  }
+  h2.head .pop{
+    color:var(--accent);
+    position:relative;
+    display:inline-block;
+  }
+  h2.head .pop::after{
+    content:"";
+    position:absolute;
+    left:-2px;right:-2px;bottom:4px;
+    height:32%;
+    background:var(--highlight);
+    z-index:-1;
+    transform:skewX(-4deg);
+  }
+  h2.head .pen{
+    color:var(--accent);
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;
+  }
+
+  .lede{
+    font-family:'Pretendard',sans-serif;
+    font-weight:400;
+    font-size:clamp(16px,1.55vw,20px);
+    line-height:1.85;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    max-width:64ch;
+    word-break:keep-all;
+  }
+  .lede + .lede{margin-top:14px}
+  .lede b{
+    color:var(--ink);font-weight:700;
+    background:linear-gradient(to top, var(--highlight) 38%, transparent 38%);
+    padding:0 2px;
+  }
+  .lede .pen{color:var(--accent-2);font-weight:600}
+
+  .small{font-size:14px;color:var(--muted);letter-spacing:-0.005em}
+
+  /* English example boxes */
+  .eng{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(20px,2.1vw,28px);
+    line-height:1.35;
+    letter-spacing:-0.005em;
+    color:var(--ink);
+  }
+  .eng em{
+    font-style:italic;color:var(--accent);
+    font-weight:700;
+    letter-spacing:.01em;
+    border-bottom:2px solid var(--accent);
+    padding-bottom:1px;
+  }
+  .kor{
+    font-family:'Pretendard',sans-serif;
+    font-size:clamp(14px,1.25vw,16px);
+    line-height:1.6;
+    color:var(--ink-soft);
+    margin-top:8px;
+    font-style:normal;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .kor::before{
+    content:"→ ";
+    color:var(--accent);
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    margin-right:2px;
+  }
+
+  .example{
+    border-left:3px solid var(--accent);
+    padding:16px 24px;
+    margin:12px 0;
+    background:rgba(255,250,235,.65);
+    border-radius:0 4px 4px 0;
+  }
+  .example + .example{margin-top:14px}
+
+  .bad{
+    border-left-color:#a04545;
+    background:rgba(160,69,69,.06);
+  }
+  .bad .eng{
+    text-decoration:line-through;
+    text-decoration-color:#a04545;
+    text-decoration-thickness:2px;
+    color:#7d5a5a;
+  }
+  .bad::before{
+    content:"✗";color:#a04545;
+    font-weight:700;margin-right:8px;
+    font-family:'Fraunces',serif;
+  }
+  .good{
+    border-left-color:var(--accent-2);
+    background:rgba(47,107,88,.07);
+  }
+  .good::before{
+    content:"✓";color:var(--accent-2);
+    font-weight:700;margin-right:8px;
+    font-family:'Fraunces',serif;
+  }
+
+  /* grids */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;align-items:start}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+
+  /* note card */
+  .card{
+    background:rgba(255,250,235,.85);
+    border:1.5px solid var(--ink);
+    padding:20px 24px;
+    box-shadow:5px 5px 0 var(--ink);
+    border-radius:2px;
+    position:relative;
+  }
+  .card h3{
+    font-family:'Noto Serif KR',serif;
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:12px;
+    color:var(--accent);
+    letter-spacing:-0.02em;
+  }
+  .card p{
+    font-family:'Pretendard',sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .card p i{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    color:var(--accent);
+    font-weight:500;
+  }
+
+  /* bullet list */
+  ul.bullets{list-style:none;margin-top:8px}
+  ul.bullets li{
+    font-family:'Pretendard',sans-serif;
+    font-size:clamp(15px,1.4vw,18px);
+    line-height:1.85;
+    letter-spacing:-0.01em;
+    padding-left:28px;position:relative;
+    word-break:keep-all;
+    margin-bottom:4px;
+  }
+  ul.bullets li::before{
+    content:"›";
+    position:absolute;left:6px;top:-2px;
+    color:var(--accent);font-weight:700;
+    font-family:'Fraunces',serif;font-size:24px;
+  }
+  ul.bullets li b{
+    color:var(--ink);font-weight:700;
+    background:linear-gradient(to top, var(--highlight) 35%, transparent 35%);
+    padding:0 2px;
+  }
+  ul.bullets li i{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    color:var(--accent);
+    font-weight:500;
+  }
+
+  /* pills */
+  .pill{
+    display:inline-block;
+    padding:5px 13px;
+    border:1.5px solid var(--ink);
+    border-radius:999px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-right:6px;margin-bottom:8px;
+    background:rgba(255,250,235,.6);
+  }
+  .pill.hot{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+  .pill.cool{background:var(--accent-2);color:var(--paper);border-color:var(--accent-2)}
+  .pill.gold{background:var(--accent-3);color:var(--ink);border-color:var(--accent-3)}
+
+  /* CHAPTER DIVIDERS */
+  .chapter{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  .chapter::before{
+    background-image:repeating-linear-gradient(to bottom,
+      transparent 0,
+      transparent 39px,
+      rgba(245,210,90,.08) 39px,
+      rgba(245,210,90,.08) 40px);
+    opacity:1;
+  }
+  .chapter::after{
+    background-image:
+      linear-gradient(to right,
+        transparent 78px,
+        rgba(217,106,94,.4) 78px,
+        rgba(217,106,94,.4) 79.5px,
+        transparent 79.5px),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.3'/></svg>");
+    mix-blend-mode:soft-light;
+    opacity:.6;
+  }
+  .chapter .slide-num{color:var(--accent-3)}
+  .chapter .slide-tag{color:rgba(245,239,228,.5)}
+  .chapter .chapter-num{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:200;
+    font-size:clamp(120px,18vw,240px);
+    line-height:.9;color:var(--accent-3);opacity:.95;
+    letter-spacing:-.04em;
+  }
+  .chapter .chapter-title{
+    font-family:'Noto Serif KR',serif;font-weight:700;
+    font-size:clamp(40px,5.5vw,76px);
+    line-height:1.05;color:var(--paper);
+    margin-top:-15px;letter-spacing:-.035em;
+    word-break:keep-all;
+  }
+  .chapter .chapter-sub{
+    font-family:'Pretendard',sans-serif;
+    font-size:clamp(15px,1.4vw,18px);
+    color:rgba(245,239,228,.78);
+    margin-top:24px;max-width:54ch;line-height:1.75;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+
+  /* chapter "what you'll learn" panel */
+  .learn-panel{
+    margin-top:38px;
+    padding:24px 28px;
+    border:1.5px dashed rgba(245,210,90,.5);
+    border-radius:4px;
+    background:rgba(245,210,90,.06);
+    max-width:600px;
+  }
+  .learn-panel .learn-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:3px;
+    color:var(--accent-3);text-transform:uppercase;
+    margin-bottom:10px;font-weight:500;
+  }
+  .learn-panel ul{list-style:none}
+  .learn-panel li{
+    font-family:'Pretendard',sans-serif;
+    font-size:15px;line-height:1.7;
+    color:rgba(245,239,228,.92);
+    letter-spacing:-0.01em;
+    padding-left:18px;position:relative;
+    margin-bottom:3px;word-break:keep-all;
+  }
+  .learn-panel li::before{
+    content:"·";
+    position:absolute;left:4px;top:-2px;
+    color:var(--accent-3);font-weight:700;font-size:20px;
+  }
+
+  /* COVER */
+  .cover{
+    background:linear-gradient(135deg,#1f1812 0%, #2a1d14 100%);
+    color:var(--paper);
+    justify-content:center;align-items:flex-start;
+    padding-top:80px;
+  }
+  .cover::before{
+    background-image:repeating-linear-gradient(to bottom,
+      transparent 0,
+      transparent 39px,
+      rgba(245,210,90,.06) 39px,
+      rgba(245,210,90,.06) 40px);
+    opacity:1;
+  }
+  .cover::after{
+    background-image:
+      linear-gradient(to right,
+        transparent 78px,
+        rgba(217,106,94,.5) 78px,
+        rgba(217,106,94,.5) 79.5px,
+        transparent 79.5px);
+    opacity:.7;
+  }
+  .cover .slide-tag{color:var(--accent-3)}
+  .cover .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;letter-spacing:6px;
+    color:var(--accent-3);text-transform:uppercase;
+    margin-bottom:30px;font-weight:500;
+  }
+  .cover h1{
+    font-family:'Noto Serif KR',serif;font-weight:700;
+    font-size:clamp(60px,9vw,140px);
+    line-height:.95;letter-spacing:-.04em;color:var(--paper);
+    word-break:keep-all;
+  }
+  .cover h1 em{
+    font-style:normal;color:var(--accent-3);
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+  }
+  .cover .sub{
+    margin-top:28px;
+    font-family:'Pretendard',sans-serif;
+    font-size:clamp(15px,1.4vw,18px);
+    color:rgba(245,239,228,.78);
+    max-width:54ch;line-height:1.75;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .cover .meta{
+    margin-top:52px;display:flex;gap:32px;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:2px;
+    color:rgba(245,239,228,.55);
+  }
+  .cover .meta span b{color:var(--accent-3);font-weight:500}
+
+  /* TOC PAGE */
+  .toc h2{
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:clamp(34px,4.2vw,56px);
+    line-height:1.1;
+    letter-spacing:-.03em;
+    margin-bottom:8px;
+    color:var(--ink);
+  }
+  .toc .toc-sub{
+    font-family:'Pretendard',sans-serif;
+    color:var(--ink-soft);font-size:15px;
+    line-height:1.7;letter-spacing:-0.01em;
+    margin-bottom:28px;
+    word-break:keep-all;
+  }
+  .toc-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 28px;
+  }
+  .toc-item{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:12px 14px;
+    background:rgba(255,250,235,.5);
+    border-left:3px solid var(--accent);
+    border-radius:0 3px 3px 0;
+    cursor:pointer;
+    transition:background .2s, transform .2s;
+  }
+  .toc-item:hover{
+    background:rgba(255,250,235,.95);
+    transform:translateX(3px);
+  }
+  .toc-num{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:30px;
+    line-height:1;
+    color:var(--accent);
+    flex-shrink:0;
+    min-width:36px;
+  }
+  .toc-body{flex:1;min-width:0}
+  .toc-title{
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:17px;
+    color:var(--ink);
+    margin-bottom:3px;
+    letter-spacing:-0.025em;
+  }
+  .toc-desc{
+    font-family:'Pretendard',sans-serif;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .toc-page{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:1.5px;
+    margin-top:5px;
+  }
+
+  /* deco */
+  .row{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .arrow{
+    font-family:'Fraunces',serif;
+    color:var(--accent);font-size:36px;font-weight:300;
+  }
+
+  .formula{
+    font-family:'JetBrains Mono',monospace;
+    background:var(--ink);color:var(--paper);
+    padding:16px 24px;display:inline-block;
+    font-size:clamp(14px,1.4vw,17px);
+    letter-spacing:.5px;margin:10px 0;
+    font-weight:500;
+    box-shadow:4px 4px 0 var(--accent);
+    border-radius:2px;
+  }
+  .formula .var{color:var(--accent-3);font-weight:700}
+
+  /* table */
+  table.tbl{
+    width:100%;border-collapse:collapse;margin-top:14px;
+    font-family:'Pretendard',sans-serif;font-size:15px;
+    background:rgba(255,250,235,.6);
+  }
+  table.tbl th,table.tbl td{
+    border:1.5px solid var(--ink);
+    padding:12px 16px;
+    text-align:left;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  table.tbl th{
+    background:var(--ink);color:var(--paper);
+    font-family:'Noto Serif KR',serif;
+    font-weight:600;font-size:14px;
+    letter-spacing:-0.015em;
+  }
+  table.tbl td.eng-cell{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    color:var(--accent);
+    font-weight:500;
+  }
+
+  /* tip box */
+  .tip{
+    margin-top:auto;
+    margin-top:18px;
+    padding:14px 20px;
+    border:1.5px dashed var(--accent-2);
+    background:rgba(47,107,88,.08);
+    font-family:'Pretendard',sans-serif;
+    font-size:14px;line-height:1.7;
+    color:var(--ink);
+    border-radius:3px;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .tip b{
+    color:var(--accent-2);
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;font-size:15px;
+    margin-right:4px;
+  }
+  .tip i{
+    font-family:'Fraunces',serif;font-style:italic;
+    color:var(--accent);font-weight:500;
+  }
+
+  /* slide body */
+  .body{flex:1;display:flex;flex-direction:column;gap:18px;margin-top:8px}
+  .center{justify-content:center;align-items:center;text-align:center}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 768px){
+    .stage::before{
+      background-image:repeating-linear-gradient(to bottom,
+        transparent 0,
+        transparent 31px,
+        var(--line-rule) 31px,
+        var(--line-rule) 32px);
+    }
+    .stage::after{
+      background-image:
+        linear-gradient(to right,
+          transparent 38px,
+          var(--margin-rule) 38px,
+          var(--margin-rule) 39.5px,
+          transparent 39.5px),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.18'/></svg>");
+    }
+    .slide{padding:64px 22px 100px 56px}
+    .slide-num{top:22px;right:22px;font-size:20px}
+    .slide-tag{top:26px;left:58px;font-size:9px;letter-spacing:2px}
+    h1.title{font-size:42px}
+    h2.head{font-size:28px;margin-bottom:20px}
+    .lede{font-size:15.5px;line-height:1.8}
+    .eng{font-size:19px;line-height:1.4}
+    .kor{font-size:13.5px}
+    .example{padding:13px 16px}
+    .grid-2,.grid-3{grid-template-columns:1fr;gap:14px}
+    .card{padding:16px 18px;box-shadow:4px 4px 0 var(--ink)}
+    .card h3{font-size:17px}
+    .card p{font-size:14.5px}
+    ul.bullets li{font-size:15.5px;line-height:1.8}
+    .formula{font-size:13.5px;padding:13px 18px;box-shadow:3px 3px 0 var(--accent)}
+    table.tbl{font-size:13px}
+    table.tbl th,table.tbl td{padding:9px 11px}
+    table.tbl th{font-size:12.5px}
+    .tip{font-size:13.5px;padding:13px 16px}
+    .cover{padding-top:64px;padding-left:56px;padding-right:22px}
+    .cover h1{font-size:58px}
+    .cover .sub{font-size:15px}
+    .cover .meta{gap:14px;margin-top:34px;font-size:10px}
+    .chapter{padding-top:64px;padding-left:56px;padding-right:22px}
+    .chapter .chapter-num{font-size:120px}
+    .chapter .chapter-title{font-size:34px;margin-top:-8px}
+    .chapter .chapter-sub{font-size:14.5px;margin-top:18px}
+    .learn-panel{padding:18px 20px;margin-top:24px}
+    .learn-panel li{font-size:14px}
+    .toc{padding-left:56px}
+    .toc h2{font-size:32px}
+    .toc-grid{grid-template-columns:1fr;gap:10px}
+    .toc-item{padding:11px 13px}
+    .toc-num{font-size:26px;min-width:30px}
+    .toc-title{font-size:16px}
+    .toc-desc{font-size:13px}
+    .hud{font-size:11px;padding:9px 14px;bottom:14px}
+    .hud button{font-size:20px}
+    .arrow{font-size:22px;transform:rotate(90deg)}
+  }
+
+  @media (max-width: 420px){
+    .slide{padding:60px 18px 100px 48px}
+    h2.head{font-size:24px;margin-bottom:16px}
+    h1.title{font-size:36px}
+    .cover{padding-left:48px;padding-right:18px}
+    .cover h1{font-size:48px}
+    .chapter{padding-left:48px;padding-right:18px}
+    .chapter .chapter-num{font-size:96px}
+    .chapter .chapter-title{font-size:28px}
+    .toc{padding-left:48px}
+    .toc h2{font-size:28px}
+    .eng{font-size:17px}
+    .kor{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="progress" id="progress"></div>
+
+
+  <!-- 1: COVER -->
+  <section class="slide cover" data-tag="START HERE">
+    <div class="kicker">2 HOURS · 100 SLIDES · BEGINNER</div>
+    <h1>영문법<br><em>마스터.</em></h1>
+    <p class="sub">영어 진짜 처음인 사람을 위한, 딱 필요한 만큼만 모은 영문법 한 판. 어려운 용어 없이, 노트에 정리하듯이 풀어 썼습니다. 2시간이면 한 바퀴 돕니다.</p>
+    <div class="meta">
+      <span>LEVEL · <b>BEGINNER</b></span>
+      <span>TIME · <b>120 MIN</b></span>
+      <span>SLIDES · <b>100</b></span>
+      <span>STYLE · <b>NOTE</b></span>
+    </div>
+  </section>
+
+  <!-- 2: TOC PART 1 -->
+  <section class="slide toc" data-tag="CONTENTS · 1/2">
+    <h2>전체 <span style="color:var(--accent);font-family:'Fraunces',serif;font-style:italic">목차</span></h2>
+    <p class="toc-sub">10개 파트, 챕터 도입 + 핵심 문법 + 정리로 구성. 카드 누르면 해당 파트로 점프.</p>
+    <div class="toc-grid">
+      <div class="toc-item" data-goto="5">
+        <div class="toc-num">01</div>
+        <div class="toc-body">
+          <div class="toc-title">영어 문장의 뼈대</div>
+          <div class="toc-desc">어순, 5형식, be동사, 일반동사, 부정·의문 만들기</div>
+          <div class="toc-page">P. 05 — 19</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="20">
+        <div class="toc-num">02</div>
+        <div class="toc-body">
+          <div class="toc-title">명사 · 관사 · 대명사</div>
+          <div class="toc-desc">셀 수 있나/없나, a/an/the, 인칭대명사, this·that</div>
+          <div class="toc-page">P. 20 — 34</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="35">
+        <div class="toc-num">03</div>
+        <div class="toc-body">
+          <div class="toc-title">동사와 시제</div>
+          <div class="toc-desc">현재·과거·미래, 진행형, 현재완료 (have p.p.)</div>
+          <div class="toc-page">P. 35 — 51</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="52">
+        <div class="toc-num">04</div>
+        <div class="toc-body">
+          <div class="toc-title">조동사</div>
+          <div class="toc-desc">can·could·will·would·should·must·may의 뉘앙스</div>
+          <div class="toc-page">P. 52 — 61</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="62">
+        <div class="toc-num">05</div>
+        <div class="toc-body">
+          <div class="toc-title">형용사 · 부사 · 비교</div>
+          <div class="toc-desc">꾸미는 말, 빈도부사, -er/more, the -est/most</div>
+          <div class="toc-page">P. 62 — 70</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3: TOC PART 2 -->
+  <section class="slide toc" data-tag="CONTENTS · 2/2">
+    <h2>이어서 <span style="color:var(--accent);font-family:'Fraunces',serif;font-style:italic">목차</span></h2>
+    <p class="toc-sub">후반부에는 회화에서 진짜 쓰이는 표현들이 많아요. 끝까지 가면 영어 한 바퀴 끝.</p>
+    <div class="toc-grid">
+      <div class="toc-item" data-goto="71">
+        <div class="toc-num">06</div>
+        <div class="toc-body">
+          <div class="toc-title">전치사 · 접속사</div>
+          <div class="toc-desc">in/on/at, with·for·to, and·but·because</div>
+          <div class="toc-page">P. 71 — 79</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="80">
+        <div class="toc-num">07</div>
+        <div class="toc-body">
+          <div class="toc-title">to부정사 · 동명사 · 분사</div>
+          <div class="toc-desc">to + 동사, 동사ing, 형용사처럼 쓰는 -ing/-ed</div>
+          <div class="toc-page">P. 80 — 85</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="86">
+        <div class="toc-num">08</div>
+        <div class="toc-body">
+          <div class="toc-title">관계대명사 · 의문문</div>
+          <div class="toc-desc">who·which·that, 5W 1H, How many·much</div>
+          <div class="toc-page">P. 86 — 91</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="92">
+        <div class="toc-num">09</div>
+        <div class="toc-body">
+          <div class="toc-title">수동태 · 가정법</div>
+          <div class="toc-desc">be + p.p., If 가정, I wish 소망</div>
+          <div class="toc-page">P. 92 — 95</div>
+        </div>
+      </div>
+      <div class="toc-item" data-goto="96">
+        <div class="toc-num">10</div>
+        <div class="toc-body">
+          <div class="toc-title">실전 회화 표현</div>
+          <div class="toc-desc">gonna·wanna·gotta, 맞장구, 자주 쓰는 패턴</div>
+          <div class="toc-page">P. 96 — 100</div>
+        </div>
+      </div>
+      <div class="toc-item" style="background:rgba(218,164,58,.15);border-left-color:var(--accent-3)">
+        <div class="toc-num" style="color:var(--accent-3)">★</div>
+        <div class="toc-body">
+          <div class="toc-title">사용법</div>
+          <div class="toc-desc">← → 화살표키 / 좌우 스와이프로 넘기기. 위 카드 눌러서 점프.</div>
+          <div class="toc-page">하단 TOC 버튼으로 이 페이지 복귀</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: HOW TO USE -->
+  <section class="slide" data-tag="HOW TO USE">
+    <h2 class="head">이 노트, <span class="pop">어떻게 봐야</span> 잘 보는 걸까</h2>
+    <div class="body">
+      <p class="lede">한 번에 다 외우려고 하지 마세요. 그건 진짜 불가능합니다. 대신 <b>"아, 이런 게 있구나"</b> 하고 한 번 훑고, 영어 문장을 만날 때마다 다시 돌아와서 확인하는 식으로 쓰세요. 그래야 머리에 박힙니다.</p>
+      <ul class="bullets">
+        <li><b>← → 화살표 키</b> 또는 좌우 스와이프로 페이지 이동</li>
+        <li>예문은 <b>소리 내서 읽어보기</b>. 진짜로요. 입에 붙어야 늘어요.</li>
+        <li>완벽하게 이해 안 돼도 일단 끝까지 한 번 넘겨보기</li>
+        <li>2시간 안에 한 바퀴 다 도는 게 목표</li>
+        <li>하단 <b>TOC 버튼</b>으로 언제든 목차로 점프 가능</li>
+      </ul>
+      <div class="tip"><b>핵심 마인드:</b> 영문법은 외우는 게 아니라 <i>패턴을 익히는 도구</i>예요. 시험용이 아니라 "문장 만드는 공식"이라고 생각하면 훨씬 가볍습니다.</div>
+    </div>
+  </section>
+
+  <!-- 5: CHAPTER 1 -->
+  <section class="slide chapter" data-tag="PART 01">
+    <div class="body">
+      <div class="chapter-num">01</div>
+      <div class="chapter-title">영어 문장의 뼈대</div>
+      <div class="chapter-sub">영어는 한국어랑 어순이 달라요. 이 차이를 먼저 잡고 가야 모든 게 편해집니다. 동사를 어디 놓느냐, 그게 시작이에요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>영어의 기본 어순 — 주어 → 동사 → 목적어</li>
+          <li>문장의 5가지 패턴 (1~5형식)</li>
+          <li>주어·동사·목적어가 뭔지</li>
+          <li>be동사 3형제 (am/is/are)</li>
+          <li>일반동사와 3인칭 단수 -s 규칙</li>
+          <li>부정문(not, don't/doesn't) 만들기</li>
+          <li>의문문 만드는 두 가지 방법</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6: 영어 어순 -->
+  <section class="slide" data-tag="WORD ORDER">
+    <h2 class="head">영어는 <span class="pop">주어 → 동사</span> 순서</h2>
+    <div class="body">
+      <p class="lede">한국어는 "나는 사과를 먹는다" 처럼 <b>동사가 맨 뒤</b>에 와요. 영어는 정반대예요. <b>주어 다음에 바로 동사</b>가 옵니다. 이거 하나만 몸에 익혀도 절반은 먹고 들어가요.</p>
+      <div class="example">
+        <div class="eng">I <em>eat</em> an apple.</div>
+        <div class="kor">나는 / 먹는다 / 사과를</div>
+      </div>
+      <div class="example">
+        <div class="eng">She <em>loves</em> coffee.</div>
+        <div class="kor">그녀는 / 좋아한다 / 커피를</div>
+      </div>
+      <div class="example">
+        <div class="eng">My brother <em>plays</em> the guitar.</div>
+        <div class="kor">우리 형은 / 친다 / 기타를</div>
+      </div>
+      <div class="example">
+        <div class="eng">We <em>watched</em> a movie last night.</div>
+        <div class="kor">우리는 / 봤다 / 영화를 / 어젯밤에</div>
+      </div>
+      <div class="tip"><b>꿀팁:</b> 한국어로 생각하고 그대로 번역하면 어순이 엉켜요. "누가 + 한다 + 뭘" 순서로 바로 가세요. 시간·장소는 맨 뒤로.</div>
+    </div>
+  </section>
+
+  <!-- 7: 문장 5형식 -->
+  <section class="slide" data-tag="5 PATTERNS">
+    <h2 class="head">영어 문장은 <span class="pop">5가지 패턴</span>이 전부</h2>
+    <div class="body">
+      <p class="lede">놀랍게도 영어 문장은 거의 다 이 다섯 가지 틀 중 하나예요. <b>지금 다 외울 필요는 없고</b>, "아 이런 모양들이 있구나" 정도면 충분합니다.</p>
+      <div class="grid-3">
+        <div class="card"><h3>1형식</h3><p>주어 + 동사<br><i>I run.</i><br><span style="color:var(--ink-soft);font-size:13px">나는 달린다</span></p></div>
+        <div class="card"><h3>2형식</h3><p>주어 + 동사 + 보어<br><i>I am happy.</i><br><span style="color:var(--ink-soft);font-size:13px">나는 행복하다</span></p></div>
+        <div class="card"><h3>3형식</h3><p>주어 + 동사 + 목적어<br><i>I love you.</i><br><span style="color:var(--ink-soft);font-size:13px">나는 너를 사랑해</span></p></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>4형식</h3><p>주어 + 동사 + 사람 + 사물<br><i>He gave me a book.</i><br><span style="color:var(--ink-soft);font-size:13px">그가 나에게 책을 줬다</span></p></div>
+        <div class="card"><h3>5형식</h3><p>주어 + 동사 + 목적어 + 보어<br><i>She made me happy.</i><br><span style="color:var(--ink-soft);font-size:13px">그녀가 날 행복하게 만들었다</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8: 주어 -->
+  <section class="slide" data-tag="SUBJECT">
+    <h2 class="head">주어가 뭐냐면, <span class="pop">"누가"</span></h2>
+    <div class="body">
+      <p class="lede">주어는 문장에서 <b>행동하는 사람이나 사물</b>이에요. "누가 그랬어?" 했을 때 답이 되는 거. 영어 문장은 거의 항상 주어로 시작해요.</p>
+      <div class="example"><div class="eng"><em>I</em> am tired.</div><div class="kor">나는 / 피곤하다</div></div>
+      <div class="example"><div class="eng"><em>The cat</em> is sleeping.</div><div class="kor">고양이가 / 자고 있다</div></div>
+      <div class="example"><div class="eng"><em>My phone</em> is broken.</div><div class="kor">내 폰이 / 고장났다</div></div>
+      <div class="example"><div class="eng"><em>This coffee</em> tastes great.</div><div class="kor">이 커피 / 맛있다</div></div>
+      <div class="example"><div class="eng"><em>Music</em> makes me happy.</div><div class="kor">음악은 / 날 행복하게 한다</div></div>
+      <div class="tip"><b>중요:</b> 한국어처럼 주어를 생략하면 안 돼요. "피곤해" → <i>I am tired.</i> 처럼 <b>I를 꼭 붙여줘야</b> 합니다. 영어는 주어 없는 문장이 거의 없어요.</div>
+    </div>
+  </section>
+
+  <!-- 9: 동사 -->
+  <section class="slide" data-tag="VERB">
+    <h2 class="head">동사는 <span class="pop">"한다"</span> 부분</h2>
+    <div class="body">
+      <p class="lede">동사는 주어가 <b>뭘 하는지</b>, 또는 <b>어떤 상태인지</b>를 말해주는 단어예요. 영어 문장에서 빠질 수 없는 핵심입니다. 한 문장에 동사는 무조건 하나 들어가요.</p>
+      <div class="grid-2">
+        <div>
+          <div class="pill hot">행동 동사</div>
+          <ul class="bullets">
+            <li>eat — 먹다</li>
+            <li>go — 가다</li>
+            <li>run — 달리다</li>
+            <li>study — 공부하다</li>
+            <li>buy — 사다</li>
+            <li>watch — 보다</li>
+          </ul>
+        </div>
+        <div>
+          <div class="pill cool">상태 동사</div>
+          <ul class="bullets">
+            <li>be (am/is/are) — ~이다</li>
+            <li>have — 가지고 있다</li>
+            <li>know — 알다</li>
+            <li>love — 사랑하다</li>
+            <li>like — 좋아하다</li>
+            <li>need — 필요하다</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tip"><b>꿀팁:</b> 한 문장에 동사 두 개 못 써요. <i>I am go.</i> ✗ → <i>I go.</i> ✓ 또는 <i>I am going.</i> ✓ 둘 중 하나.</div>
+    </div>
+  </section>
+
+  <!-- 10: 목적어 -->
+  <section class="slide" data-tag="OBJECT">
+    <h2 class="head">목적어는 <span class="pop">"~을/를"</span></h2>
+    <div class="body">
+      <p class="lede">목적어는 동사의 영향을 <b>받는 대상</b>이에요. "나는 먹는다"에서 끝나면 뭘 먹는지 모르잖아요? 그 "뭘"이 바로 목적어예요.</p>
+      <div class="example"><div class="eng">I eat <em>pizza</em>.</div><div class="kor">나는 먹는다 / 피자를</div></div>
+      <div class="example"><div class="eng">She loves <em>her dog</em>.</div><div class="kor">그녀는 사랑한다 / 자기 강아지를</div></div>
+      <div class="example"><div class="eng">We watched <em>a movie</em>.</div><div class="kor">우리는 봤다 / 영화를</div></div>
+      <div class="example"><div class="eng">He bought <em>a new phone</em>.</div><div class="kor">그는 샀다 / 새 폰을</div></div>
+      <div class="example"><div class="eng">My mom makes <em>delicious food</em>.</div><div class="kor">엄마는 만든다 / 맛있는 음식을</div></div>
+      <div class="tip"><b>참고:</b> <i>run(달리다), sleep(자다), come(오다)</i> 같은 동사는 목적어가 없어도 돼요. 그냥 "I run." 으로 끝.</div>
+    </div>
+  </section>
+
+  <!-- 11: be동사 -->
+  <section class="slide" data-tag="BE-VERB">
+    <h2 class="head">be동사 <span class="pop">3형제</span>: am, is, are</h2>
+    <div class="body">
+      <p class="lede">be동사는 영어에서 <b>제일 많이 쓰는 동사</b>예요. 뜻은 "~이다" 또는 "~있다". 주어에 따라 모양이 바뀝니다.</p>
+      <table class="tbl">
+        <tr><th>주어</th><th>be동사</th><th>예문</th></tr>
+        <tr><td>I</td><td>am</td><td class="eng-cell">I am happy.</td></tr>
+        <tr><td>You / We / They</td><td>are</td><td class="eng-cell">You are kind.</td></tr>
+        <tr><td>He / She / It</td><td>is</td><td class="eng-cell">She is busy.</td></tr>
+        <tr><td>이름 하나, 사물 하나</td><td>is</td><td class="eng-cell">Mike is tall.</td></tr>
+        <tr><td>이름 둘 이상, 사물 여럿</td><td>are</td><td class="eng-cell">The books are old.</td></tr>
+      </table>
+      <div class="tip"><b>주의:</b> <i>I is</i>, <i>She are</i> 이런 거 절대 안 됨. 주어에 맞춰서 골라 쓰세요. 한국 사람들이 제일 많이 틀리는 부분입니다.</div>
+    </div>
+  </section>
+
+  <!-- 12: be동사 줄임 -->
+  <section class="slide" data-tag="CONTRACTIONS">
+    <h2 class="head">be동사 <span class="pop">줄여서 쓰기</span></h2>
+    <div class="body">
+      <p class="lede">원어민들은 대화할 때 <b>거의 항상 줄여서</b> 말해요. 안 줄이면 오히려 어색하게 들립니다. 이거 익숙해지면 영어가 훨씬 자연스러워져요.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>긍정형 축약</h3>
+          <p>I am → <i>I'm</i><br>You are → <i>You're</i><br>He is → <i>He's</i><br>She is → <i>She's</i><br>It is → <i>It's</i><br>We are → <i>We're</i><br>They are → <i>They're</i></p>
+        </div>
+        <div class="card">
+          <h3>부정형 축약</h3>
+          <p>is not → <i>isn't</i><br>are not → <i>aren't</i><br>am not → <i>(축약 없음)</i><br><br>※ 그래서 "I'm not"으로 씀<br><br><i>I'm not tired.</i><br>(난 안 피곤해)</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng"><em>I'm</em> a student.</div><div class="kor">난 학생이야</div></div>
+      <div class="example"><div class="eng"><em>She's</em> not here yet.</div><div class="kor">걔 아직 안 왔어</div></div>
+    </div>
+  </section>
+
+  <!-- 13: be동사 부정 -->
+  <section class="slide" data-tag="NEGATION">
+    <h2 class="head">be동사 <span class="pop">"아니다"</span>로 만들기</h2>
+    <div class="body">
+      <p class="lede">be동사를 부정문으로 만드는 건 진짜 쉬워요. 그냥 <b>be동사 바로 뒤에 not</b>만 붙이면 끝.</p>
+      <div class="formula">주어 + <span class="var">be동사</span> + <span class="var">not</span> + ...</div>
+      <div class="example"><div class="eng">I <em>am not</em> hungry.</div><div class="kor">나 배 안 고파</div></div>
+      <div class="example"><div class="eng">She <em>isn't</em> a doctor.</div><div class="kor">걔 의사 아니야</div></div>
+      <div class="example"><div class="eng">They <em>aren't</em> ready.</div><div class="kor">걔네 준비 안 됐어</div></div>
+      <div class="example"><div class="eng">This <em>isn't</em> my bag.</div><div class="kor">이거 내 가방 아냐</div></div>
+      <div class="example"><div class="eng">We <em>aren't</em> from Seoul.</div><div class="kor">우리 서울 출신 아냐</div></div>
+    </div>
+  </section>
+
+  <!-- 14: be동사 의문문 -->
+  <section class="slide" data-tag="BE-Q">
+    <h2 class="head">be동사로 <span class="pop">질문하기</span></h2>
+    <div class="body">
+      <p class="lede">질문 만드는 법도 단순해요. <b>주어와 be동사 위치를 뒤집기만</b> 하면 됩니다. 그리고 끝에 물음표!</p>
+      <div class="row">
+        <div class="formula">You <span class="var">are</span> happy.</div>
+        <div class="arrow">→</div>
+        <div class="formula"><span class="var">Are</span> you happy?</div>
+      </div>
+      <div class="example"><div class="eng"><em>Is</em> she your sister?</div><div class="kor">걔가 네 여동생이야?</div></div>
+      <div class="example"><div class="eng"><em>Are</em> they coming?</div><div class="kor">걔네 오는 거야?</div></div>
+      <div class="example"><div class="eng"><em>Am</em> I late?</div><div class="kor">나 늦었어?</div></div>
+      <div class="example"><div class="eng"><em>Is</em> this your phone?</div><div class="kor">이거 네 폰이야?</div></div>
+      <div class="example"><div class="eng"><em>Are</em> you from Korea?</div><div class="kor">한국에서 왔어?</div></div>
+    </div>
+  </section>
+
+  <!-- 15: 일반동사 -->
+  <section class="slide" data-tag="ACTION VERBS">
+    <h2 class="head">일반동사는 <span class="pop">be 빼고 다</span></h2>
+    <div class="body">
+      <p class="lede">일반동사라는 건 그냥 <b>be동사가 아닌 모든 동사</b>를 말해요. eat, go, study, work, play... 거의 다 일반동사라고 보면 돼요.</p>
+      <div class="example"><div class="eng">I <em>work</em> in Seoul.</div><div class="kor">서울에서 일해</div></div>
+      <div class="example"><div class="eng">They <em>play</em> soccer every weekend.</div><div class="kor">걔네 주말마다 축구해</div></div>
+      <div class="example"><div class="eng">We <em>study</em> English together.</div><div class="kor">우리 같이 영어 공부해</div></div>
+      <div class="example"><div class="eng">My dad <em>cooks</em> dinner.</div><div class="kor">우리 아빠가 저녁 해</div></div>
+      <div class="example bad"><div class="eng">I <em>am study</em> English.</div></div>
+      <div class="example good"><div class="eng">I <em>study</em> English.</div><div class="kor">난 영어 공부해</div></div>
+      <div class="tip"><b>중요:</b> 일반동사는 be동사랑 같이 안 써요. 둘 중 하나만!</div>
+    </div>
+  </section>
+
+  <!-- 16: 3인칭 단수 s -->
+  <section class="slide" data-tag="3RD PERSON -S">
+    <h2 class="head">He/She/It 뒤에는 <span class="pop">동사에 -s</span></h2>
+    <div class="body">
+      <p class="lede">이거 한국 사람들이 정말 자주 까먹어요. 주어가 <b>he, she, it (혹은 이름 하나)</b>이면 동사 뒤에 -s 또는 -es를 꼭 붙여줍니다.</p>
+      <div class="example bad"><div class="eng">She <em>like</em> coffee.</div></div>
+      <div class="example good"><div class="eng">She <em>likes</em> coffee.</div><div class="kor">걔 커피 좋아해</div></div>
+      <div class="grid-2">
+        <ul class="bullets">
+          <li>I work → He <b>works</b></li>
+          <li>I go → She <b>goes</b></li>
+          <li>I do → He <b>does</b></li>
+          <li>I have → She <b>has</b> <span class="small">(불규칙!)</span></li>
+        </ul>
+        <ul class="bullets">
+          <li>I watch → He <b>watches</b></li>
+          <li>I study → She <b>studies</b></li>
+          <li>I fly → It <b>flies</b></li>
+          <li>I miss → He <b>misses</b></li>
+        </ul>
+      </div>
+      <div class="tip"><b>규칙:</b> 기본은 -s. <i>-s, -x, -ch, -sh, -o</i>로 끝나면 -es. <i>자음 + y</i>로 끝나면 y를 i로 바꾸고 -es.</div>
+    </div>
+  </section>
+
+  <!-- 17: 일반동사 부정 -->
+  <section class="slide" data-tag="DON'T / DOESN'T">
+    <h2 class="head">일반동사 부정문은 <span class="pop">don't / doesn't</span></h2>
+    <div class="body">
+      <p class="lede">일반동사 부정문은 <b>do not (don't)</b> 또는 <b>does not (doesn't)</b>를 동사 앞에 붙여요. be동사처럼 그냥 not 붙이면 안 됩니다.</p>
+      <div class="example bad"><div class="eng">I <em>not like</em> it.</div></div>
+      <div class="example good"><div class="eng">I <em>don't like</em> it.</div><div class="kor">나 그거 안 좋아해</div></div>
+      <div class="example"><div class="eng">She <em>doesn't</em> drink coffee.</div><div class="kor">걔 커피 안 마셔</div></div>
+      <div class="example"><div class="eng">We <em>don't</em> live in Seoul.</div><div class="kor">우리 서울 안 살아</div></div>
+      <div class="example"><div class="eng">He <em>doesn't</em> understand Korean.</div><div class="kor">걔 한국어 몰라</div></div>
+      <div class="example bad"><div class="eng">She <em>doesn't likes</em> me.</div></div>
+      <div class="example good"><div class="eng">She <em>doesn't like</em> me.</div><div class="kor">걔 날 안 좋아해</div></div>
+      <div class="tip"><b>중요:</b> doesn't 뒤에는 -s 빼고 <b>원래 동사로</b>! doesn't가 이미 3인칭 표시 다 했어요.</div>
+    </div>
+  </section>
+
+  <!-- 18: 일반동사 의문문 -->
+  <section class="slide" data-tag="DO YOU...?">
+    <h2 class="head">일반동사로 질문할 땐 <span class="pop">Do / Does</span></h2>
+    <div class="body">
+      <p class="lede">일반동사 질문은 문장 맨 앞에 <b>Do</b>나 <b>Does</b>를 붙여요. 주어가 he/she/it이면 Does, 그 외에는 Do.</p>
+      <div class="formula"><span class="var">Do / Does</span> + 주어 + 동사원형 + ...?</div>
+      <div class="example"><div class="eng"><em>Do</em> you speak English?</div><div class="kor">너 영어 할 줄 알아?</div></div>
+      <div class="example"><div class="eng"><em>Does</em> she live here?</div><div class="kor">걔 여기 살아?</div></div>
+      <div class="example"><div class="eng"><em>Do</em> they have a car?</div><div class="kor">걔네 차 있어?</div></div>
+      <div class="example"><div class="eng"><em>Does</em> he know my name?</div><div class="kor">걔 내 이름 알아?</div></div>
+      <div class="example"><div class="eng"><em>Do</em> you want some coffee?</div><div class="kor">커피 좀 마실래?</div></div>
+      <div class="tip"><b>대답:</b> Yes, I do. / No, I don't. / Yes, she does. / No, she doesn't. — 짧게 대답할 땐 Do/Does를 그대로.</div>
+    </div>
+  </section>
+
+    <!-- 20: 파트 1 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 1">
+    <h2 class="head">파트 1 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">여기까지 한 번 훑었으면, 이제 머릿속에 <b>영어 문장의 골격</b>이 잡혔을 거예요. 다음으로 넘어가기 전에 한 번만 더 정리.</p>
+      <ul class="bullets">
+        <li>영어는 <b>주어 → 동사 → 목적어</b> 순서</li>
+        <li>be동사는 <b>am / is / are</b> 세 가지 (주어에 맞춰서)</li>
+        <li>일반동사는 be 빼고 나머지 다</li>
+        <li>3인칭 단수(he/she/it)는 동사에 <b>-s</b></li>
+        <li>be동사 부정: <i>not</i> 붙이기 → <i>I'm not, isn't, aren't</i></li>
+        <li>일반동사 부정: <i>don't / doesn't</i> 붙이기 → 뒤 동사는 원형!</li>
+        <li>be동사 질문: <b>어순 뒤집기</b> → <i>Are you...?</i></li>
+        <li>일반동사 질문: <b>Do / Does</b> 붙이기 → <i>Do you...?</i></li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 명사, 관사, 대명사 — '사람·사물'을 가리키는 단어들. <i>a/an/the</i>가 왜 헷갈리는지 한 방에 정리합니다.</div>
+    </div>
+  </section>
+
+
+  <!-- 21: CHAPTER 2 -->
+  <section class="slide chapter" data-tag="PART 02">
+    <div class="body">
+      <div class="chapter-num">02</div>
+      <div class="chapter-title">명사 · 관사 · 대명사</div>
+      <div class="chapter-sub">a, an, the가 왜 헷갈리는지, 그리고 it / they / he / she를 언제 어떻게 쓰는지 정리합니다. 사람·사물을 가리키는 모든 단어들.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>명사의 종류 — 사람, 사물, 장소, 개념</li>
+          <li>셀 수 있는 명사 vs 셀 수 없는 명사</li>
+          <li>복수형 만들기 — 규칙과 불규칙</li>
+          <li>a / an / the 구별법</li>
+          <li>관사를 안 쓰는 경우</li>
+          <li>인칭대명사 — 주격·목적격·소유격</li>
+          <li>소유대명사 (mine, yours, ...)</li>
+          <li>this / that / these / those</li>
+          <li>it의 다양한 쓰임 (날씨, 시간, 거리)</li>
+          <li>There is / There are 구문</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 22: 명사란 -->
+  <section class="slide" data-tag="NOUN">
+    <h2 class="head">명사 = <span class="pop">이름이 있는 모든 것</span></h2>
+    <div class="body">
+      <p class="lede">명사는 사람, 사물, 장소, 개념 등 <b>이름이 있는 모든 것</b>이에요. 한국어로 <i>"~는, ~이, ~을"</i>이 붙는 자리에 오는 단어들이 보통 명사입니다.</p>
+      <div class="grid-3">
+        <div class="card"><h3>사람</h3><p>boy, girl,<br>teacher, doctor,<br>Mike, Sarah</p></div>
+        <div class="card"><h3>사물</h3><p>book, phone,<br>car, water,<br>coffee, table</p></div>
+        <div class="card"><h3>장소·개념</h3><p>Seoul, school,<br>park, home,<br>love, time, music</p></div>
+      </div>
+      <div class="example"><div class="eng">My <em>brother</em> lives in <em>Tokyo</em>.</div><div class="kor">우리 형은 도쿄에 살아 — brother, Tokyo 둘 다 명사</div></div>
+      <div class="example"><div class="eng">I have a <em>question</em> about your <em>book</em>.</div><div class="kor">네 책에 대해 질문이 하나 있어</div></div>
+    </div>
+  </section>
+
+  <!-- 23: 셀 수 있는 / 없는 명사 -->
+  <section class="slide" data-tag="COUNTABLE">
+    <h2 class="head">셀 수 있냐, <span class="pop">없냐</span> 그게 문제</h2>
+    <div class="body">
+      <p class="lede">영어 명사는 <b>셀 수 있는 것</b>과 <b>셀 수 없는 것</b>으로 나뉘어요. 이 구분이 <i>a/an</i>을 붙일지, 복수로 만들지를 결정합니다.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>셀 수 있는 명사</h3>
+          <p>하나, 둘 셀 수 있는 것<br>book, apple, dog, car, friend<br><br><i>a book</i> / <i>two books</i> ✓<br><i>an apple</i> / <i>three apples</i> ✓</p>
+        </div>
+        <div class="card">
+          <h3>셀 수 없는 명사</h3>
+          <p>덩어리 · 액체 · 추상적인 것<br>water, money, love, time, air<br><br><i>a water</i> ✗ → <i>water</i> ✓<br><i>two waters</i> ✗ → <i>some water</i> ✓</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">I drink <em>coffee</em> every morning.</div><div class="kor">매일 아침 커피 마셔 — coffee는 셀 수 없음</div></div>
+      <div class="example"><div class="eng">Can I have <em>a cup of coffee</em>?</div><div class="kor">커피 한 잔 주실래요? — "a cup of"로 세는 단위 표시</div></div>
+      <div class="tip"><b>꿀팁:</b> 액체(water, milk), 가루(sugar, salt), 추상명사(love, peace, time)는 보통 셀 수 없어요. 셀 땐 <i>a glass of, a piece of, some</i>를 붙여요.</div>
+    </div>
+  </section>
+
+  <!-- 24: 복수형 -->
+  <section class="slide" data-tag="PLURAL">
+    <h2 class="head">두 개 이상이면 <span class="pop">-s</span> 붙이기</h2>
+    <div class="body">
+      <p class="lede">셀 수 있는 명사가 둘 이상이면 끝에 -s나 -es를 붙여요. 한국어는 "사과 두 개"로 끝나지만, 영어는 <b>two apples</b>처럼 명사 자체가 변해요.</p>
+      <table class="tbl">
+        <tr><th>규칙</th><th>예시</th></tr>
+        <tr><td>대부분 → -s</td><td class="eng-cell">book → books, cat → cats, friend → friends</td></tr>
+        <tr><td>-s, -x, -ch, -sh → -es</td><td class="eng-cell">bus → buses, box → boxes, watch → watches</td></tr>
+        <tr><td>자음+y → y를 i로, -es</td><td class="eng-cell">baby → babies, city → cities, story → stories</td></tr>
+        <tr><td>-f, -fe → v로, -es</td><td class="eng-cell">knife → knives, leaf → leaves</td></tr>
+        <tr><td>불규칙</td><td class="eng-cell">man → men, woman → women, child → children, foot → feet, tooth → teeth</td></tr>
+      </table>
+      <div class="tip"><b>꿀팁:</b> 불규칙 복수형은 자주 나오는 거 몇 개만 외우면 돼요. 나머진 그냥 -s.</div>
+    </div>
+  </section>
+
+  <!-- 25: a / an -->
+  <section class="slide" data-tag="A / AN">
+    <h2 class="head">a vs an: <span class="pop">발음으로</span> 결정</h2>
+    <div class="body">
+      <p class="lede">a와 an은 둘 다 "하나의"라는 뜻이에요. 둘 중 뭘 쓸지는 <b>다음 단어의 첫 발음</b>에 달려있어요. 글자가 아니라 <b>발음</b>입니다!</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>a + 자음 발음</h3>
+          <p><i>a book, a cat, a car,<br>a dog, a teacher,<br>a university</i><br><br><span class="small">※ university는 '유'로 시작, 자음 발음</span></p>
+        </div>
+        <div class="card">
+          <h3>an + 모음 발음</h3>
+          <p><i>an apple, an egg, an idea,<br>an orange, an umbrella,<br>an hour, an MP3</i><br><br><span class="small">※ hour는 h가 묵음, '아워'로 시작</span></p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">I have <em>a</em> dog and <em>an</em> umbrella.</div><div class="kor">난 강아지랑 우산이 있어</div></div>
+      <div class="example"><div class="eng">It's <em>an</em> honor to meet you.</div><div class="kor">만나서 영광이에요 — honor는 h 묵음</div></div>
+      <div class="tip"><b>핵심:</b> 알파벳 첫 글자가 아니라 <b>실제 발음의 첫 소리</b>로 판단! "an hour" 처음 들으면 이상하죠? hour는 '아워'로 시작해서 an.</div>
+    </div>
+  </section>
+
+  <!-- 26: the -->
+  <section class="slide" data-tag="THE">
+    <h2 class="head">the는 <span class="pop">"그거 그거"</span> 할 때</h2>
+    <div class="body">
+      <p class="lede">the는 화자와 청자가 <b>둘 다 알고 있는 특정한 것</b>을 가리킬 때 써요. "그 책", "그 영화"처럼요.</p>
+      <div class="example"><div class="eng">I bought <em>a</em> book. <em>The</em> book is great.</div><div class="kor">책 한 권 샀어. (그) 책이 진짜 좋아 — 두 번째부터 the</div></div>
+      <div class="example"><div class="eng">Close <em>the</em> door, please.</div><div class="kor">(그) 문 좀 닫아줘 — 어떤 문인지 둘 다 아니까</div></div>
+      <div class="example"><div class="eng"><em>The</em> sun is hot today.</div><div class="kor">오늘 해 뜨거워 — 해는 하나니까 무조건 the</div></div>
+      <div class="example"><div class="eng">Can you pass me <em>the</em> salt?</div><div class="kor">소금 좀 줄래? — 식탁 위 그 소금</div></div>
+      <div class="example"><div class="eng"><em>The</em> coffee at this café is amazing.</div><div class="kor">이 카페 커피 진짜 맛있어 — 특정 카페의 그 커피</div></div>
+    </div>
+  </section>
+
+  <!-- 27: a vs the -->
+  <section class="slide" data-tag="A vs THE">
+    <h2 class="head">a vs the: <span class="pop">처음 vs 그거</span></h2>
+    <div class="body">
+      <p class="lede">규칙은 의외로 단순해요. <b>처음 언급</b>하는 거면 a, 이미 <b>둘 다 아는 거</b>면 the.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>a / an 쓸 때</h3>
+          <p>· 처음 나오는 것<br>· 여러 개 중 아무거나<br>· "하나"라는 뜻 강조<br><br><i>I saw a movie.</i><br>(영화 하나 봤어)</p>
+        </div>
+        <div class="card">
+          <h3>the 쓸 때</h3>
+          <p>· 이미 말한 거<br>· 둘 다 아는 그거<br>· 세상에 하나뿐인 것<br><br><i>The movie was good.</i><br>(그 영화 좋더라)</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">I saw <em>a</em> dog at the park. <em>The</em> dog was huge.</div><div class="kor">공원에서 개를 봤어. 그 개 진짜 컸어</div></div>
+      <div class="example"><div class="eng">She has <em>a</em> car. <em>The</em> car is red.</div><div class="kor">걔 차 있어. 그 차 빨간색이야</div></div>
+      <div class="tip"><b>흐름 기억:</b> 첫 등장 = a / an, 두 번째부터 = the. 이게 가장 기본 패턴이에요.</div>
+    </div>
+  </section>
+
+  <!-- 28: 관사 없이 쓰는 경우 -->
+  <section class="slide" data-tag="NO ARTICLE">
+    <h2 class="head">관사 <span class="pop">아예 안 쓰는</span> 경우</h2>
+    <div class="body">
+      <p class="lede">모든 명사에 a/the를 붙이는 건 아니에요. 다음 경우엔 그냥 명사만 써요.</p>
+      <ul class="bullets">
+        <li>복수형의 일반적 의미 → <i>I like dogs.</i> (개 좋아해)</li>
+        <li>셀 수 없는 명사의 일반적 의미 → <i>I drink water.</i></li>
+        <li>식사 이름 → <i>have breakfast / lunch / dinner</i></li>
+        <li>운동 종목 → <i>play soccer, play tennis</i></li>
+        <li>학교·직장 '용도'로 갈 때 → <i>go to school, go to work, go to bed</i></li>
+        <li>나라·도시 이름 (대부분) → <i>in Korea, in Tokyo</i></li>
+        <li>사람 이름 → <i>I met Mike.</i></li>
+      </ul>
+      <div class="example"><div class="eng">I have <em>breakfast</em> at 8 and go to <em>work</em>.</div><div class="kor">8시에 아침 먹고 일하러 가</div></div>
+      <div class="tip"><b>주의:</b> "the school"은 "그 학교 건물"이라는 특정한 뜻. "go to school"은 "공부하러 학교 간다"는 용도. 미묘하게 달라요.</div>
+    </div>
+  </section>
+
+  <!-- 29: 인칭대명사 -->
+  <section class="slide" data-tag="PRONOUNS">
+    <h2 class="head">인칭대명사 <span class="pop">기본 표</span></h2>
+    <div class="body">
+      <p class="lede">사람이나 사물을 가리키는 짧은 단어들이에요. 같은 명사를 계속 반복하지 않으려고 쓰는 거죠. 표 한번 보세요.</p>
+      <table class="tbl">
+        <tr><th></th><th>나</th><th>너</th><th>그</th><th>그녀</th><th>그것</th><th>우리</th><th>너희</th><th>그들</th></tr>
+        <tr><td>주격 (은/는)</td><td>I</td><td>you</td><td>he</td><td>she</td><td>it</td><td>we</td><td>you</td><td>they</td></tr>
+        <tr><td>목적격 (을/를)</td><td>me</td><td>you</td><td>him</td><td>her</td><td>it</td><td>us</td><td>you</td><td>them</td></tr>
+        <tr><td>소유격 (의)</td><td>my</td><td>your</td><td>his</td><td>her</td><td>its</td><td>our</td><td>your</td><td>their</td></tr>
+      </table>
+      <div class="tip"><b>유의:</b> you는 단수, 복수 둘 다 같아요. 그래서 "너희들 다" 하려면 <i>you guys, you all</i> 같이 추가해줘요. 그리고 <i>its</i>(소유)와 <i>it's</i>(it is)는 완전 다른 거.</div>
+    </div>
+  </section>
+
+  <!-- 30: 대명사 예문 -->
+  <section class="slide" data-tag="PRONOUNS USE">
+    <h2 class="head">대명사 <span class="pop">실전</span> 예문</h2>
+    <div class="body">
+      <p class="lede">위 표 그냥 외우려고 하지 말고, 예문으로 익혀보세요. 자리에 따라 자연스럽게 형태가 바뀌는 게 보일 거예요.</p>
+      <div class="example"><div class="eng"><em>I</em> love <em>her</em>. <em>She</em> loves <em>me</em> too.</div><div class="kor">나는 그녀를 사랑해. 그녀도 날 사랑해 — 주격↔목적격</div></div>
+      <div class="example"><div class="eng"><em>He</em> gave <em>us</em> <em>his</em> phone number.</div><div class="kor">그가 우리에게 자기 전화번호를 줬어</div></div>
+      <div class="example"><div class="eng">This is <em>my</em> book. = This book is <em>mine</em>.</div><div class="kor">이건 내 책이야 = 이 책은 내 거야</div></div>
+      <div class="example"><div class="eng"><em>They</em> are <em>our</em> friends.</div><div class="kor">걔네는 우리 친구야</div></div>
+      <div class="example"><div class="eng">I called <em>him</em>, but <em>he</em> didn't answer.</div><div class="kor">걔한테 전화했는데 안 받더라</div></div>
+      <div class="example bad"><div class="eng">Me and him went to the party.</div></div>
+      <div class="example good"><div class="eng"><em>He</em> and <em>I</em> went to the party.</div><div class="kor">걔랑 나랑 파티 갔어 — 주어니까 주격으로</div></div>
+    </div>
+  </section>
+
+  <!-- 31: 소유대명사 -->
+  <section class="slide" data-tag="POSSESSIVE">
+    <h2 class="head">"<span class="pop">내 거</span>"는 어떻게 말해</h2>
+    <div class="body">
+      <p class="lede">"내 책"은 <i>my book</i>인데, "이거 내 거야" 할 때는 <i>mine</i>을 써요. <b>my는 뒤에 명사 필수, mine은 그 자체로 끝</b>.</p>
+      <table class="tbl">
+        <tr><th>소유격 (뒤에 명사 필요)</th><th>소유대명사 (혼자 쓰임)</th></tr>
+        <tr><td>my book</td><td class="eng-cell">mine</td></tr>
+        <tr><td>your book</td><td class="eng-cell">yours</td></tr>
+        <tr><td>his book</td><td class="eng-cell">his <span style="color:var(--muted);font-size:12px;font-style:normal">(같음)</span></td></tr>
+        <tr><td>her book</td><td class="eng-cell">hers</td></tr>
+        <tr><td>our book</td><td class="eng-cell">ours</td></tr>
+        <tr><td>their book</td><td class="eng-cell">theirs</td></tr>
+      </table>
+      <div class="example"><div class="eng">This is <em>my</em> phone. That one is <em>yours</em>.</div><div class="kor">이건 내 폰. 저게 네 거</div></div>
+      <div class="example"><div class="eng">Is this bag <em>hers</em> or <em>mine</em>?</div><div class="kor">이 가방 걔 거야 내 거야?</div></div>
+    </div>
+  </section>
+
+  <!-- 32: 지시대명사 -->
+  <section class="slide" data-tag="THIS / THAT">
+    <h2 class="head">this / that / these / those</h2>
+    <div class="body">
+      <p class="lede">손가락으로 가리키면서 "이거", "저거" 할 때 쓰는 말. <b>가까우면 this, 멀면 that</b>. 복수면 these / those.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>가까이</h3>
+          <p>this (단수) → 이거<br>these (복수) → 이것들<br><br><i>This is my friend.</i><br>(이쪽은 내 친구야)<br><br><i>These are my shoes.</i><br>(이건 내 신발이야)</p>
+        </div>
+        <div class="card">
+          <h3>멀리</h3>
+          <p>that (단수) → 저거<br>those (복수) → 저것들<br><br><i>That is your bag.</i><br>(저게 네 가방이야)<br><br><i>Those are nice.</i><br>(저거 좋네)</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng"><em>This</em> coffee is hot. <em>That</em> one looks cold.</div><div class="kor">이 커피 뜨겁네. 저건 차가워 보여</div></div>
+      <div class="example"><div class="eng">Do you know <em>those</em> people over there?</div><div class="kor">저기 저 사람들 알아?</div></div>
+    </div>
+  </section>
+
+  <!-- 33: it -->
+  <section class="slide" data-tag="IT">
+    <h2 class="head">it은 <span class="pop">진짜 다용도</span></h2>
+    <div class="body">
+      <p class="lede">it은 사물이나 동물을 가리키는 거 알죠? 근데 그것 말고도 <b>날씨, 시간, 거리, 상황</b> 같은 걸 말할 때 주어 자리를 채우는 데 써요.</p>
+      <div class="example"><div class="eng"><em>It</em>'s raining.</div><div class="kor">비 와 — 날씨</div></div>
+      <div class="example"><div class="eng"><em>It</em>'s 8 o'clock.</div><div class="kor">8시야 — 시간</div></div>
+      <div class="example"><div class="eng"><em>It</em>'s far from here.</div><div class="kor">여기서 멀어 — 거리</div></div>
+      <div class="example"><div class="eng"><em>It</em>'s Monday.</div><div class="kor">월요일이야 — 요일</div></div>
+      <div class="example"><div class="eng"><em>It</em>'s cold today.</div><div class="kor">오늘 추워 — 날씨</div></div>
+      <div class="example"><div class="eng"><em>It</em>'s okay.</div><div class="kor">괜찮아 — 상황</div></div>
+      <div class="tip"><b>중요:</b> 한국어는 주어 없이 "비 와"라고 해도 되지만, 영어는 무조건 주어가 있어야 해서 <b>의미 없는 it</b>을 넣는 거예요. 이걸 비인칭 주어라고 해요.</div>
+    </div>
+  </section>
+
+  <!-- 34: there is / there are -->
+  <section class="slide" data-tag="THERE IS/ARE">
+    <h2 class="head">"~이 있다"는 <span class="pop">There is/are</span></h2>
+    <div class="body">
+      <p class="lede">"우리 집에 고양이가 있어"를 영어로 어떻게 할까? <b>There is</b>로 시작하면 돼요. 단수면 is, 복수면 are.</p>
+      <div class="formula"><span class="var">There is</span> + 단수 명사 / <span class="var">There are</span> + 복수 명사</div>
+      <div class="example"><div class="eng"><em>There is</em> a cat in my house.</div><div class="kor">우리 집에 고양이가 한 마리 있어</div></div>
+      <div class="example"><div class="eng"><em>There are</em> three students in the room.</div><div class="kor">방에 학생이 세 명 있어</div></div>
+      <div class="example"><div class="eng"><em>Is there</em> a problem?</div><div class="kor">문제 있어?</div></div>
+      <div class="example"><div class="eng"><em>There isn't</em> any milk.</div><div class="kor">우유 없어</div></div>
+      <div class="example"><div class="eng"><em>There's</em> a Starbucks nearby.</div><div class="kor">근처에 스타벅스 있어 — There is의 축약</div></div>
+      <div class="tip"><b>회화 꿀팁:</b> 진짜 자주 써요. <i>"There's something I want to tell you."</i> (할 말이 있어) — 이런 식으로 회화의 시작에 쓰여요.</div>
+    </div>
+  </section>
+
+  <!-- 35: 파트 2 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 2">
+    <h2 class="head">파트 2 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">명사 · 관사 · 대명사 한 바퀴 끝. 사람·사물 가리키는 단어들의 큰 그림이 잡혔을 거예요.</p>
+      <ul class="bullets">
+        <li>명사 = 셀 수 있는 명사 + 셀 수 없는 명사</li>
+        <li>복수형은 보통 -s, 가끔 -es나 불규칙</li>
+        <li>처음 언급 = <b>a/an</b>, 이미 아는 거 = <b>the</b></li>
+        <li>a 다음 자음 발음, an 다음 모음 발음 (글자 X, 발음 O)</li>
+        <li>스포츠·식사·학교 갈 때는 관사 안 씀</li>
+        <li>인칭대명사: I/me/my, you/you/your, he/him/his...</li>
+        <li>소유대명사 (mine, yours, hers...)는 혼자 쓰임</li>
+        <li>this/that, these/those로 가까이/멀리 구분</li>
+        <li>날씨·시간·거리는 <b>it 주어</b>로</li>
+        <li>"~이 있다"는 <b>There is / There are</b></li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 시제. 언제 일어났는지, 지금도 진행 중인지. 한국어와 가장 다른 부분 중 하나라 살짝 주의 필요해요.</div>
+    </div>
+  </section>
+
+
+  <!-- 36: CHAPTER 3 -->
+  <section class="slide chapter" data-tag="PART 03">
+    <div class="body">
+      <div class="chapter-num">03</div>
+      <div class="chapter-title">동사와 시제</div>
+      <div class="chapter-sub">언제 일어났는지 — 과거, 현재, 미래. 그리고 지금 진행 중인지, 이미 끝났는지. 동사가 시간을 다 말해줍니다.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>현재시제 — 늘 그러는 일, 사실, 습관</li>
+          <li>현재진행형 — 지금 이 순간 (am/is/are + -ing)</li>
+          <li>-ing 만드는 규칙</li>
+          <li>과거시제 — 끝난 일 (-ed, 불규칙)</li>
+          <li>자주 쓰는 불규칙 동사 12개</li>
+          <li>과거진행형 — 그때 ~하고 있었다</li>
+          <li>미래 표현 — will과 be going to 차이</li>
+          <li>현재진행형으로 미래 표현하기</li>
+          <li>현재완료 (have + p.p.) — 4가지 쓰임</li>
+          <li>단순 과거 vs 현재완료 헷갈리는 차이</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 37: 시제 개요 -->
+  <section class="slide" data-tag="TENSES">
+    <h2 class="head">영어 시제 <span class="pop">큰 그림</span></h2>
+    <div class="body">
+      <p class="lede">시제라는 게 어려워 보이지만, 결국 <b>언제 일어났는지 + 어떤 상태인지</b> 표시하는 거예요. 일단 이 6가지만 알면 회화는 됩니다.</p>
+      <table class="tbl">
+        <tr><th></th><th>현재</th><th>과거</th><th>미래</th></tr>
+        <tr><td>단순</td><td class="eng-cell">I work</td><td class="eng-cell">I worked</td><td class="eng-cell">I will work</td></tr>
+        <tr><td>진행</td><td class="eng-cell">I am working</td><td class="eng-cell">I was working</td><td class="eng-cell">I will be working</td></tr>
+      </table>
+      <div class="example"><div class="eng">I <em>work</em> in Seoul. (평소)</div></div>
+      <div class="example"><div class="eng">I <em>am working</em> now. (지금)</div></div>
+      <div class="example"><div class="eng">I <em>worked</em> yesterday. (어제)</div></div>
+      <div class="example"><div class="eng">I <em>will work</em> tomorrow. (내일)</div></div>
+      <div class="tip"><b>참고:</b> 완료시제(have p.p.)는 좀 뒤에 다룰게요. 일단 이 6개부터.</div>
+    </div>
+  </section>
+
+  <!-- 38: 현재시제 -->
+  <section class="slide" data-tag="SIMPLE PRESENT">
+    <h2 class="head">현재시제 = <span class="pop">늘 그러는 일</span></h2>
+    <div class="body">
+      <p class="lede">현재시제는 "지금 이 순간"이 아니라 <b>평소에 늘 하는 일, 사실, 습관, 일반적 진리</b>를 표현해요.</p>
+      <div class="example"><div class="eng">I <em>work</em> in Seoul.</div><div class="kor">서울에서 일해 — 평소 직업</div></div>
+      <div class="example"><div class="eng">She <em>drinks</em> coffee every morning.</div><div class="kor">걔 매일 아침 커피 마셔</div></div>
+      <div class="example"><div class="eng">The sun <em>rises</em> in the east.</div><div class="kor">해는 동쪽에서 뜬다 — 사실</div></div>
+      <div class="example"><div class="eng">Water <em>boils</em> at 100°C.</div><div class="kor">물은 100도에서 끓는다 — 진리</div></div>
+      <div class="example"><div class="eng">My family <em>lives</em> in Busan.</div><div class="kor">우리 가족 부산에 살아</div></div>
+      <div class="example"><div class="eng">I <em>love</em> Korean food.</div><div class="kor">한식 좋아해</div></div>
+      <div class="tip"><b>주의:</b> <i>I work now.</i> 하면 좀 어색해요. 지금 일하는 중이면 <i>I'm working now.</i>가 자연스러워요.</div>
+    </div>
+  </section>
+
+  <!-- 39: 현재진행 -->
+  <section class="slide" data-tag="PRESENT CONT.">
+    <h2 class="head">현재진행 = <span class="pop">지금 하는 중</span></h2>
+    <div class="body">
+      <p class="lede">"지금 ~하고 있다"는 <b>be동사 + 동사ing</b>로 표현해요. 진짜 이 순간 진행 중인 일이에요.</p>
+      <div class="formula">주어 + <span class="var">am/is/are</span> + 동사<span class="var">-ing</span></div>
+      <div class="example"><div class="eng">I <em>am working</em> right now.</div><div class="kor">나 지금 일하는 중이야</div></div>
+      <div class="example"><div class="eng">She <em>is sleeping</em>.</div><div class="kor">걔 자고 있어</div></div>
+      <div class="example"><div class="eng">They <em>are studying</em> for the test.</div><div class="kor">걔네 시험 공부 중이야</div></div>
+      <div class="example"><div class="eng">It <em>is raining</em> outside.</div><div class="kor">밖에 비 와</div></div>
+      <div class="example"><div class="eng">We <em>are having</em> dinner.</div><div class="kor">우리 저녁 먹는 중</div></div>
+      <div class="example"><div class="eng">What <em>are</em> you <em>doing</em>?</div><div class="kor">뭐 하고 있어?</div></div>
+    </div>
+  </section>
+
+  <!-- 40: -ing 만드는 법 -->
+  <section class="slide" data-tag="-ING RULES">
+    <h2 class="head">-ing 만드는 <span class="pop">자잘한 규칙</span></h2>
+    <div class="body">
+      <p class="lede">대부분은 그냥 -ing 붙이면 되는데, 몇 가지 변형이 있어요.</p>
+      <table class="tbl">
+        <tr><th>규칙</th><th>예시</th></tr>
+        <tr><td>그냥 -ing 붙임</td><td class="eng-cell">work → working, eat → eating, play → playing</td></tr>
+        <tr><td>-e로 끝나면 e 빼고 -ing</td><td class="eng-cell">make → making, live → living, write → writing</td></tr>
+        <tr><td>짧은 모음+자음이면 자음 한 번 더</td><td class="eng-cell">run → running, sit → sitting, swim → swimming</td></tr>
+        <tr><td>-ie로 끝나면 -ying</td><td class="eng-cell">die → dying, lie → lying, tie → tying</td></tr>
+      </table>
+      <div class="example"><div class="eng">She is <em>making</em> dinner.</div><div class="kor">걔 저녁 만들고 있어</div></div>
+      <div class="example"><div class="eng">The kids are <em>running</em> in the park.</div><div class="kor">애들이 공원에서 뛰고 있어</div></div>
+    </div>
+  </section>
+
+  <!-- 41: 현재 vs 진행 -->
+  <section class="slide" data-tag="VS">
+    <h2 class="head">현재 vs 진행 <span class="pop">차이</span></h2>
+    <div class="body">
+      <p class="lede">이거 한국 사람들이 진짜 자주 헷갈려요. 한 번 정리하고 갑시다.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>현재시제</h3>
+          <p>평소·습관·일반적 사실<br><br><i>I drink coffee.</i><br>(평소에 커피 마셔)<br><br><i>She works here.</i><br>(여기서 일해 — 직업)<br><br><i>He lives in Seoul.</i><br>(서울 살아)</p>
+        </div>
+        <div class="card">
+          <h3>현재진행</h3>
+          <p>지금 이 순간<br><br><i>I'm drinking coffee.</i><br>(지금 커피 마시고 있어)<br><br><i>She's working now.</i><br>(지금 일하는 중)<br><br><i>He's staying with us.</i><br>(잠시 우리 집에 머무는 중)</p>
+        </div>
+      </div>
+      <div class="tip"><b>핵심:</b> "평소"면 현재형, "지금 이 순간"이면 진행형. <i>know, love, like, want</i> 같은 동사는 진행형으로 잘 안 써요. (이미 상태라서)</div>
+    </div>
+  </section>
+
+  <!-- 42: 과거시제 -->
+  <section class="slide" data-tag="SIMPLE PAST">
+    <h2 class="head">과거시제 = <span class="pop">이미 끝난 일</span></h2>
+    <div class="body">
+      <p class="lede">과거에 일어난 일은 동사를 과거형으로 바꿔요. 보통 <b>-ed</b>를 붙이지만, 불규칙도 많아요.</p>
+      <div class="example"><div class="eng">I <em>worked</em> yesterday.</div><div class="kor">어제 일했어</div></div>
+      <div class="example"><div class="eng">She <em>called</em> me last night.</div><div class="kor">걔 어젯밤에 전화했어</div></div>
+      <div class="example"><div class="eng">We <em>went</em> to Busan. <span class="small">(go → went, 불규칙)</span></div><div class="kor">우리 부산 갔다 왔어</div></div>
+      <div class="example"><div class="eng">He <em>ate</em> pizza for lunch. <span class="small">(eat → ate)</span></div><div class="kor">걔 점심으로 피자 먹었어</div></div>
+      <div class="example"><div class="eng">They <em>arrived</em> two hours ago.</div><div class="kor">걔네 두 시간 전에 도착했어</div></div>
+      <div class="example"><div class="eng">I <em>saw</em> him at the party. <span class="small">(see → saw)</span></div><div class="kor">파티에서 걔 봤어</div></div>
+      <div class="tip"><b>꿀팁:</b> <i>yesterday, last week, ~ ago, in 2020</i> 같은 단어가 보이면 무조건 과거형이에요.</div>
+    </div>
+  </section>
+
+  <!-- 43: 불규칙 동사 -->
+  <section class="slide" data-tag="IRREGULAR">
+    <h2 class="head">자주 쓰는 <span class="pop">불규칙 동사</span></h2>
+    <div class="body">
+      <p class="lede">진짜 자주 쓰는 거 위주로만. 다 외우려 하지 말고, 문장에서 만날 때마다 익혀가세요.</p>
+      <div class="grid-2">
+        <table class="tbl">
+          <tr><th>현재</th><th>과거</th><th>과거분사</th></tr>
+          <tr><td>go</td><td>went</td><td>gone</td></tr>
+          <tr><td>eat</td><td>ate</td><td>eaten</td></tr>
+          <tr><td>see</td><td>saw</td><td>seen</td></tr>
+          <tr><td>do</td><td>did</td><td>done</td></tr>
+          <tr><td>have</td><td>had</td><td>had</td></tr>
+          <tr><td>get</td><td>got</td><td>gotten</td></tr>
+          <tr><td>give</td><td>gave</td><td>given</td></tr>
+        </table>
+        <table class="tbl">
+          <tr><th>현재</th><th>과거</th><th>과거분사</th></tr>
+          <tr><td>come</td><td>came</td><td>come</td></tr>
+          <tr><td>make</td><td>made</td><td>made</td></tr>
+          <tr><td>take</td><td>took</td><td>taken</td></tr>
+          <tr><td>say</td><td>said</td><td>said</td></tr>
+          <tr><td>know</td><td>knew</td><td>known</td></tr>
+          <tr><td>think</td><td>thought</td><td>thought</td></tr>
+          <tr><td>buy</td><td>bought</td><td>bought</td></tr>
+        </table>
+      </div>
+      <div class="tip"><b>꿀팁:</b> "과거분사"는 완료시제·수동태에서 쓰여요. 일단 과거형만 익히고, p.p.는 나중에 따라옵니다.</div>
+    </div>
+  </section>
+
+  <!-- 44: 과거 부정/의문 -->
+  <section class="slide" data-tag="PAST NEG/Q">
+    <h2 class="head">과거 부정·의문은 <span class="pop">didn't / Did</span></h2>
+    <div class="body">
+      <p class="lede">과거 부정·의문에서는 <b>did</b>가 마법사예요. 주의할 점은 did를 쓰면 <b>본동사는 원래 형태</b>로 돌아간다는 거.</p>
+      <div class="example bad"><div class="eng">I <em>didn't went</em> there.</div></div>
+      <div class="example good"><div class="eng">I <em>didn't go</em> there.</div><div class="kor">나 거기 안 갔어</div></div>
+      <div class="example"><div class="eng"><em>Did</em> you eat lunch?</div><div class="kor">점심 먹었어?</div></div>
+      <div class="example"><div class="eng">She <em>didn't</em> call me.</div><div class="kor">걔 나한테 전화 안 했어</div></div>
+      <div class="example"><div class="eng"><em>Did</em> they come yesterday?</div><div class="kor">걔네 어제 왔어?</div></div>
+      <div class="example"><div class="eng">We <em>didn't</em> see the movie.</div><div class="kor">우리 그 영화 안 봤어</div></div>
+      <div class="tip"><b>대답:</b> Yes, I did. / No, I didn't. — 짧게 대답할 때도 did를 그대로 활용.</div>
+    </div>
+  </section>
+
+  <!-- 45: 과거진행 -->
+  <section class="slide" data-tag="PAST CONT.">
+    <h2 class="head">과거진행 = <span class="pop">그때 ~하고 있었다</span></h2>
+    <div class="body">
+      <p class="lede">과거 어느 시점에 진행 중이던 일이에요. <b>was/were + 동사ing</b>.</p>
+      <div class="formula">주어 + <span class="var">was/were</span> + 동사<span class="var">-ing</span></div>
+      <div class="example"><div class="eng">I <em>was watching</em> TV at 9.</div><div class="kor">9시에 TV 보고 있었어</div></div>
+      <div class="example"><div class="eng">They <em>were eating</em> when I called.</div><div class="kor">내가 전화했을 때 걔네 먹고 있더라</div></div>
+      <div class="example"><div class="eng">She <em>was sleeping</em> all morning.</div><div class="kor">걔 오전 내내 자고 있었어</div></div>
+      <div class="example"><div class="eng">What <em>were</em> you <em>doing</em> at 7pm?</div><div class="kor">너 저녁 7시에 뭐 하고 있었어?</div></div>
+      <div class="example"><div class="eng">It <em>was raining</em> when I left home.</div><div class="kor">내가 집에서 나올 때 비 오고 있었어</div></div>
+      <div class="tip"><b>핵심 차이:</b> <i>"I ate"</i>는 그냥 먹었다, <i>"I was eating"</i>은 그 순간 먹는 중이었다.</div>
+    </div>
+  </section>
+
+  <!-- 46: 미래 will -->
+  <section class="slide" data-tag="WILL">
+    <h2 class="head">미래는 <span class="pop">will</span>로 시작</h2>
+    <div class="body">
+      <p class="lede">미래 표현 중 제일 간단한 게 <b>will</b>이에요. 주어 뒤에 그냥 will 붙이고 동사 원형 쓰면 끝.</p>
+      <div class="formula">주어 + <span class="var">will</span> + 동사원형</div>
+      <div class="example"><div class="eng">I <em>will call</em> you later.</div><div class="kor">나중에 전화할게</div></div>
+      <div class="example"><div class="eng">It <em>will rain</em> tomorrow.</div><div class="kor">내일 비 올 거야</div></div>
+      <div class="example"><div class="eng">She <em>will be</em> 30 next year.</div><div class="kor">걔 내년에 30살 돼</div></div>
+      <div class="example"><div class="eng">I'<em>ll help</em> you. <span class="small">(I will → I'll)</span></div><div class="kor">내가 도와줄게 — 즉흥적 결정</div></div>
+      <div class="example"><div class="eng">We <em>won't be</em> late. <span class="small">(will not → won't)</span></div><div class="kor">우리 안 늦을 거야</div></div>
+      <div class="example"><div class="eng"><em>Will</em> you come to the party?</div><div class="kor">파티 올 거야?</div></div>
+      <div class="tip"><b>축약:</b> I will → I'll / You will → You'll / will not → won't. 회화에선 거의 다 줄여 써요.</div>
+    </div>
+  </section>
+
+  <!-- 47: be going to -->
+  <section class="slide" data-tag="GOING TO">
+    <h2 class="head">be going to = <span class="pop">이미 정한 계획</span></h2>
+    <div class="body">
+      <p class="lede">will이랑 비슷한데 약간 달라요. <b>be going to</b>는 <b>이미 결정한 계획</b>이나 <b>곧 일어날 게 뻔한 일</b>에 써요.</p>
+      <div class="example"><div class="eng">I'm <em>going to</em> study tonight.</div><div class="kor">오늘 밤에 공부할 거야 — 이미 계획됨</div></div>
+      <div class="example"><div class="eng">Look at the sky! It's <em>going to</em> rain.</div><div class="kor">하늘 봐! 비 오겠다 — 곧 일어날 게 뻔함</div></div>
+      <div class="example"><div class="eng">We're <em>going to</em> get married next year.</div><div class="kor">우리 내년에 결혼해</div></div>
+      <div class="example"><div class="eng">What are you <em>going to</em> do this weekend?</div><div class="kor">이번 주말 뭐 할 거야?</div></div>
+      <div class="grid-2">
+        <div class="card"><h3>will</h3><p>지금 막 결정한 것<br>"내가 할게!" 같은 즉흥<br><br><i>OK, I'll do it.</i></p></div>
+        <div class="card"><h3>be going to</h3><p>이미 계획된 것<br>예측되는 미래<br><br><i>I'm going to buy a car.</i></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 48: 현재진행 미래 -->
+  <section class="slide" data-tag="FUTURE TIP">
+    <h2 class="head">현재진행으로도 <span class="pop">미래</span> 표현?</h2>
+    <div class="body">
+      <p class="lede">놀랍게도 <b>현재진행형</b>으로 미래를 표현할 수 있어요. <b>이미 약속된 가까운 미래</b>에 자주 써요.</p>
+      <div class="example"><div class="eng">I'<em>m meeting</em> Mike tomorrow.</div><div class="kor">내일 마이크 만나기로 했어</div></div>
+      <div class="example"><div class="eng">We'<em>re flying</em> to Tokyo on Sunday.</div><div class="kor">우리 일요일에 도쿄 가</div></div>
+      <div class="example"><div class="eng">She'<em>s coming</em> over at 6.</div><div class="kor">걔 6시에 우리집 와</div></div>
+      <div class="example"><div class="eng">What <em>are</em> you <em>doing</em> tonight?</div><div class="kor">오늘 밤 뭐 해? — 계획 묻기</div></div>
+      <div class="tip"><b>왜 이렇게 써?</b> "약속이나 예약이 이미 잡혀 있다"는 느낌. 원어민들이 진짜 자주 써요. <i>"What are you doing this weekend?"</i> 같은 질문, 영화·드라마에서 백번 들어봤을 거예요.</div>
+    </div>
+  </section>
+
+  <!-- 49: 현재완료 개념 -->
+  <section class="slide" data-tag="PERFECT">
+    <h2 class="head">현재완료 = <span class="pop">과거+현재</span> 연결</h2>
+    <div class="body">
+      <p class="lede">완료시제는 한국어에 딱 맞는 게 없어서 어려워요. 핵심은 <b>과거에 일어났지만 지금까지 영향을 미치는 일</b>이에요. <i>have/has + 과거분사(p.p.)</i>.</p>
+      <div class="formula">주어 + <span class="var">have/has</span> + <span class="var">p.p.</span></div>
+      <div class="example"><div class="eng">I <em>have lived</em> here for 5 years.</div><div class="kor">여기 5년째 살고 있어 — 5년 전부터 지금까지</div></div>
+      <div class="example"><div class="eng">She <em>has finished</em> her homework.</div><div class="kor">걔 숙제 다 했어 — 그래서 지금 자유</div></div>
+      <div class="example"><div class="eng">I <em>have been</em> to Japan.</div><div class="kor">일본 가본 적 있어 — 경험</div></div>
+      <div class="example"><div class="eng">We <em>have known</em> each other since 2010.</div><div class="kor">우리 2010년부터 알고 지냈어</div></div>
+      <div class="tip"><b>주의:</b> 주어가 he/she/it이면 <i>has</i>, 그 외엔 <i>have</i>. 뒤엔 항상 과거분사(p.p.) 형태.</div>
+    </div>
+  </section>
+
+  <!-- 50: 완료 4가지 의미 -->
+  <section class="slide" data-tag="4 USES">
+    <h2 class="head">현재완료의 <span class="pop">네 가지 쓰임</span></h2>
+    <div class="body">
+      <p class="lede">현재완료는 의미가 네 갈래로 갈려요. 함께 쓰이는 단어를 보면 어떤 의미인지 감이 옵니다.</p>
+      <ul class="bullets">
+        <li><b>경험</b> · "~해본 적 있다" → <i>I have been to Japan.</i> <span class="small">(ever, never)</span></li>
+        <li><b>계속</b> · "쭉 ~해왔다" → <i>I have lived here for 10 years.</i> <span class="small">(for, since)</span></li>
+        <li><b>완료</b> · "막 ~했다" → <i>I have just eaten.</i> <span class="small">(just, already)</span></li>
+        <li><b>결과</b> · "~해버려서 지금 ~" → <i>I have lost my keys.</i> <span class="small">(그래서 못 들어감)</span></li>
+      </ul>
+      <div class="example"><div class="eng">Have you <em>ever been</em> to Paris?</div><div class="kor">파리 가본 적 있어? — 경험</div></div>
+      <div class="example"><div class="eng">She <em>has worked</em> here since 2020.</div><div class="kor">걔 2020년부터 여기서 일해 — 계속</div></div>
+      <div class="example"><div class="eng">I'<em>ve just finished</em> dinner.</div><div class="kor">방금 저녁 다 먹었어 — 완료</div></div>
+      <div class="tip"><b>구분 꿀팁:</b> 함께 자주 쓰는 단어들 — <i>ever, never, just, already, yet, for, since</i>. 이거 보이면 현재완료 의심.</div>
+    </div>
+  </section>
+
+  <!-- 51: 단순과거 vs 현재완료 -->
+  <section class="slide" data-tag="PAST vs PERFECT">
+    <h2 class="head">과거 vs 현재완료 <span class="pop">제일 헷갈리는 그것</span></h2>
+    <div class="body">
+      <p class="lede">결정적 차이는 <b>"언제"가 명확한가</b>예요. 명확한 과거 시점이 있으면 단순과거, 그게 아니라 지금까지 연결되면 완료.</p>
+      <div class="example"><div class="eng">I <em>ate</em> pizza yesterday.</div><div class="kor">어제 피자 먹었어 — 시점 명확</div></div>
+      <div class="example"><div class="eng">I <em>have eaten</em> pizza before.</div><div class="kor">전에 피자 먹어봤어 — 시점 불명, 경험</div></div>
+      <div class="example"><div class="eng">She <em>visited</em> Paris in 2019.</div><div class="kor">걔 2019년에 파리 갔다 — 명확한 과거</div></div>
+      <div class="example"><div class="eng">She <em>has visited</em> Paris three times.</div><div class="kor">걔 파리 세 번 가봤어 — 경험 횟수</div></div>
+      <div class="example bad"><div class="eng">I <em>have eaten</em> pizza yesterday.</div></div>
+      <div class="example good"><div class="eng">I <em>ate</em> pizza yesterday.</div><div class="kor">yesterday는 명확한 시점 → 단순과거</div></div>
+      <div class="tip"><b>주의:</b> <i>yesterday, ago, last week, in 2020</i>처럼 명확한 과거 시점이 보이면 무조건 단순과거. 현재완료랑 같이 쓰면 어색해요.</div>
+    </div>
+  </section>
+
+  <!-- 52: 파트 3 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 3">
+    <h2 class="head">파트 3 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">시제 한 바퀴 끝! 이게 영문법에서 제일 큰 산이에요. 다 외우려 하지 말고 패턴만 머리에 넣어두세요.</p>
+      <ul class="bullets">
+        <li>현재시제 = 평소·습관 / 현재진행 = 지금 그 순간</li>
+        <li>과거형은 보통 -ed, 자주 쓰는 불규칙은 그냥 외움</li>
+        <li>과거 부정·의문은 <b>did</b> → 본동사는 원형으로!</li>
+        <li>과거진행 = was/were + 동사ing</li>
+        <li>미래는 <b>will</b> (즉흥) 또는 <b>be going to</b> (계획)</li>
+        <li>가까운 약속은 현재진행으로도 미래 표현 가능</li>
+        <li>현재완료 = have/has + p.p., 경험·계속·완료·결과</li>
+        <li>"어제, ~전" 같은 시점 단어 → 단순과거</li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 조동사 — can, will, must, should 같은 도우미들. 회화에서 진짜 많이 써요.</div>
+    </div>
+  </section>
+
+
+  <!-- 53: CHAPTER 4 -->
+  <section class="slide chapter" data-tag="PART 04">
+    <div class="body">
+      <div class="chapter-num">04</div>
+      <div class="chapter-title">조동사</div>
+      <div class="chapter-sub">can, will, must, should... 동사 앞에 붙어서 의미를 살짝 바꿔주는 도우미들. 회화에서 진짜 자주 써요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>조동사의 공통 규칙 3가지</li>
+          <li>can — 할 수 있다 (능력·가능)</li>
+          <li>could — can의 과거 + 정중함</li>
+          <li>will / would — 미래·의지 / 정중·가정</li>
+          <li>must vs have to — 강한 의무</li>
+          <li>should — ~하는 게 좋겠다 (충고)</li>
+          <li>may / might — ~일 수도 (불확실)</li>
+          <li>조동사로 정중하게 부탁하기</li>
+          <li>조동사 부정·의문 만들기</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 54: 조동사 기본 -->
+  <section class="slide" data-tag="MODAL VERBS">
+    <h2 class="head">조동사 <span class="pop">기본 규칙</span> 세 가지</h2>
+    <div class="body">
+      <p class="lede">조동사는 동사 앞에 붙어서 "할 수 있다", "해야 한다", "할 거다" 같은 <b>뉘앙스</b>를 더해요. 규칙은 간단해요.</p>
+      <ul class="bullets">
+        <li>조동사 뒤에는 <b>항상 동사 원형</b> (s 안 붙이고, ing 안 붙이고)</li>
+        <li>주어가 he/she/it이어도 <b>조동사는 안 변함</b></li>
+        <li>부정문은 조동사 뒤에 <b>not</b>, 의문문은 <b>조동사를 앞으로</b></li>
+      </ul>
+      <div class="example good"><div class="eng">She <em>can speak</em> Korean.</div><div class="kor">걔 한국어 할 줄 알아 — speak 원형</div></div>
+      <div class="example bad"><div class="eng">She <em>can speaks</em> Korean.</div></div>
+      <div class="example bad"><div class="eng">She <em>cans speak</em> Korean.</div></div>
+      <div class="example good"><div class="eng">She <em>can't speak</em> Korean.</div><div class="kor">걔 한국어 못해</div></div>
+      <div class="example good"><div class="eng"><em>Can</em> she speak Korean?</div><div class="kor">걔 한국어 할 줄 알아?</div></div>
+    </div>
+  </section>
+
+  <!-- 55: can -->
+  <section class="slide" data-tag="CAN">
+    <h2 class="head">can = <span class="pop">"할 수 있다"</span></h2>
+    <div class="body">
+      <p class="lede">can은 <b>능력</b>이나 <b>가능성</b>을 표현해요. 회화에서 정말 많이 쓰는 단어예요.</p>
+      <div class="example"><div class="eng">I <em>can speak</em> Korean.</div><div class="kor">나 한국어 할 수 있어 — 능력</div></div>
+      <div class="example"><div class="eng"><em>Can</em> you swim?</div><div class="kor">너 수영할 수 있어?</div></div>
+      <div class="example"><div class="eng">She <em>can't come</em> tonight.</div><div class="kor">걔 오늘 밤 못 와</div></div>
+      <div class="example"><div class="eng">We <em>can meet</em> at 6pm.</div><div class="kor">우리 6시에 만날 수 있어</div></div>
+      <div class="example"><div class="eng">It <em>can be</em> cold in October.</div><div class="kor">10월에 추울 수 있어 — 가능성</div></div>
+      <div class="example"><div class="eng"><em>Can</em> I borrow your pen?</div><div class="kor">펜 좀 빌릴 수 있을까? — 허락 요청</div></div>
+      <div class="tip"><b>참고:</b> <i>can not</i>은 한 단어로 <i>cannot</i> 또는 <i>can't</i>로 써요. 회화에선 거의 can't.</div>
+    </div>
+  </section>
+
+  <!-- 56: could -->
+  <section class="slide" data-tag="COULD">
+    <h2 class="head">could = <span class="pop">can의 과거</span> + 정중함</h2>
+    <div class="body">
+      <p class="lede">could는 두 가지 의미로 써요. <b>과거의 능력</b>이거나, <b>현재의 정중한 요청</b>.</p>
+      <div class="example"><div class="eng">I <em>could swim</em> when I was 5.</div><div class="kor">나 5살 때 수영할 수 있었어 — 과거 능력</div></div>
+      <div class="example"><div class="eng">She <em>couldn't sleep</em> last night.</div><div class="kor">걔 어젯밤 잠 못 잤어</div></div>
+      <div class="example"><div class="eng"><em>Could</em> you help me?</div><div class="kor">저 좀 도와주실 수 있나요? — 정중</div></div>
+      <div class="example"><div class="eng"><em>Could</em> I have some water?</div><div class="kor">물 좀 주실 수 있을까요? — 매우 공손</div></div>
+      <div class="example"><div class="eng"><em>Could</em> you say that again?</div><div class="kor">다시 한 번 말해주실래요?</div></div>
+      <div class="tip"><b>핵심:</b> <i>"Can you..."</i>보다 <i>"Could you..."</i>가 훨씬 공손해요. 처음 만난 사람한테는 could로 가세요.</div>
+    </div>
+  </section>
+
+  <!-- 57: will / would -->
+  <section class="slide" data-tag="WILL / WOULD">
+    <h2 class="head">will / <span class="pop">would</span></h2>
+    <div class="body">
+      <p class="lede">will은 미래나 의지에 써요. would는 <b>will의 정중한 버전</b> 또는 <b>가정적인 표현</b>.</p>
+      <div class="example"><div class="eng">I <em>will</em> help you.</div><div class="kor">내가 도와줄게</div></div>
+      <div class="example"><div class="eng"><em>Would</em> you like some coffee?</div><div class="kor">커피 드시겠어요? — 매우 공손</div></div>
+      <div class="example"><div class="eng">I'<em>d like</em> a coffee, please.</div><div class="kor">커피 한 잔 주세요 — I would like</div></div>
+      <div class="example"><div class="eng">I <em>would</em> go if I had time.</div><div class="kor">시간 있으면 갈 텐데 — 가정</div></div>
+      <div class="example"><div class="eng"><em>Would</em> you mind closing the door?</div><div class="kor">문 좀 닫아주시겠어요?</div></div>
+      <div class="example"><div class="eng">What <em>would</em> you do in my situation?</div><div class="kor">너라면 어떻게 할 거야?</div></div>
+      <div class="tip"><b>식당·카페 표현:</b> <i>"I'd like..."</i>는 진짜 자주 써요. "I want"보다 부드럽고 공손해서 주문할 때 거의 이렇게 말해요.</div>
+    </div>
+  </section>
+
+  <!-- 58: must / have to -->
+  <section class="slide" data-tag="MUST">
+    <h2 class="head">must / have to = <span class="pop">반드시 해야</span></h2>
+    <div class="body">
+      <p class="lede">강한 의무를 나타내요. 둘이 비슷한데 미묘하게 달라요.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>must</h3>
+          <p>화자의 강한 의지·확신<br><br><i>You must wear a mask.</i><br>(꼭 마스크 써)<br><br><i>I must finish this today.</i><br>(오늘 안에 꼭 끝내야 해)</p>
+        </div>
+        <div class="card">
+          <h3>have to</h3>
+          <p>외부 규칙·상황<br><br><i>I have to work tomorrow.</i><br>(내일 일해야 해)<br><br><i>She has to leave at 5.</i><br>(걔 5시에 가야 해)</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">You <em>must</em> be tired.</div><div class="kor">너 피곤하겠다 — 강한 추측 의미도 있음</div></div>
+      <div class="example"><div class="eng">I <em>don't have to</em> work today.</div><div class="kor">오늘 일 안 해도 돼 — 안 해도 됨</div></div>
+      <div class="tip"><b>회화에선 have to가 압도적</b>으로 많이 쓰여요. must는 좀 강하게 들리거든요. <i>"I must go"</i>보단 <i>"I have to go"</i>가 자연스러움.</div>
+    </div>
+  </section>
+
+  <!-- 59: should -->
+  <section class="slide" data-tag="SHOULD">
+    <h2 class="head">should = <span class="pop">"하는 게 좋겠다"</span></h2>
+    <div class="body">
+      <p class="lede">충고, 권유, 약한 의무를 표현해요. must보다는 훨씬 부드러워요. <b>"~하는 게 좋아"</b> 정도로 생각하세요.</p>
+      <div class="example"><div class="eng">You <em>should</em> see a doctor.</div><div class="kor">병원 가보는 게 좋겠어</div></div>
+      <div class="example"><div class="eng">We <em>should</em> leave now.</div><div class="kor">우리 지금 가는 게 좋겠어</div></div>
+      <div class="example"><div class="eng">You <em>shouldn't</em> eat so much sugar.</div><div class="kor">설탕 너무 많이 먹지 마</div></div>
+      <div class="example"><div class="eng">I <em>should</em> go to bed early.</div><div class="kor">일찍 자야겠어</div></div>
+      <div class="example"><div class="eng"><em>Should</em> I call her?</div><div class="kor">걔한테 전화해야 할까?</div></div>
+      <div class="example"><div class="eng">You <em>should</em> try this. It's amazing.</div><div class="kor">이거 한번 먹어봐. 진짜 맛있어</div></div>
+      <div class="tip"><b>실용 표현:</b> <i>"I should go."</i> (가야겠다) — 자리 일어날 때 진짜 자주 써요.</div>
+    </div>
+  </section>
+
+  <!-- 60: may / might -->
+  <section class="slide" data-tag="MAY / MIGHT">
+    <h2 class="head">may / might = <span class="pop">"~일 수도"</span></h2>
+    <div class="body">
+      <p class="lede">불확실한 가능성을 표현해요. <b>might</b>가 may보다 좀 더 불확실해요. 약 50% 정도 가능성.</p>
+      <div class="example"><div class="eng">It <em>may rain</em> later.</div><div class="kor">나중에 비 올지도 몰라</div></div>
+      <div class="example"><div class="eng">She <em>might come</em>.</div><div class="kor">걔 올 수도 있고 아닐 수도</div></div>
+      <div class="example"><div class="eng">I <em>might</em> be late.</div><div class="kor">나 늦을지도 몰라</div></div>
+      <div class="example"><div class="eng">He <em>may not</em> know about it.</div><div class="kor">걔 그거 모를 수도 있어</div></div>
+      <div class="example"><div class="eng"><em>May</em> I use the bathroom?</div><div class="kor">화장실 좀 써도 될까요? — 매우 공손한 허락 요청</div></div>
+      <div class="example"><div class="eng"><em>May</em> I have your name?</div><div class="kor">성함이 어떻게 되시죠?</div></div>
+      <div class="tip"><b>회화 팁:</b> 카페·식당에서 <i>"May I help you?"</i> (도와드릴까요?) 라고 점원이 자주 말해요.</div>
+    </div>
+  </section>
+
+  <!-- 61: 조동사 의문 -->
+  <section class="slide" data-tag="POLITE Q's">
+    <h2 class="head">조동사로 <span class="pop">정중하게</span> 부탁</h2>
+    <div class="body">
+      <p class="lede">조동사를 의문문으로 쓰면 자연스럽게 부탁이나 허락 요청이 돼요. 친한 정도에 따라 골라 쓰세요.</p>
+      <table class="tbl">
+        <tr><th>표현</th><th>느낌</th><th>예시</th></tr>
+        <tr><td>Can you...?</td><td>친한 사이</td><td class="eng-cell">Can you help me?</td></tr>
+        <tr><td>Could you...?</td><td>정중함</td><td class="eng-cell">Could you help me?</td></tr>
+        <tr><td>Would you...?</td><td>더 정중</td><td class="eng-cell">Would you help me?</td></tr>
+        <tr><td>Would you mind...?</td><td>매우 공손</td><td class="eng-cell">Would you mind helping me?</td></tr>
+      </table>
+      <div class="example"><div class="eng"><em>Can</em> you pass me the salt?</div><div class="kor">소금 좀 줄래?</div></div>
+      <div class="example"><div class="eng"><em>Could</em> you tell me the time?</div><div class="kor">시간 좀 알려주실 수 있나요?</div></div>
+      <div class="example"><div class="eng"><em>Would</em> you like to join us?</div><div class="kor">우리랑 같이 할래요?</div></div>
+      <div class="tip"><b>주의:</b> <i>"Would you mind..."</i>에 답할 땐 <b>No</b>가 긍정. (꺼리지 않는다 = OK) 처음엔 헷갈리니까 그냥 <i>"Sure!"</i>나 <i>"Of course."</i>로 대답하세요.</div>
+    </div>
+  </section>
+
+  <!-- 62: 파트 4 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 4">
+    <h2 class="head">파트 4 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">조동사 한 바퀴 끝. 조동사는 외우는 게 아니라 뉘앙스로 느끼는 거예요. 자꾸 만나야 익숙해집니다.</p>
+      <ul class="bullets">
+        <li>조동사 뒤엔 무조건 동사 원형</li>
+        <li>can — 할 수 있다 / 가능성</li>
+        <li>could — can의 과거 / 정중한 부탁</li>
+        <li>will — 미래·의지 / would — 정중·가정</li>
+        <li>must / have to — 반드시 해야 (회화엔 have to)</li>
+        <li>should — ~하는 게 좋겠다 (충고)</li>
+        <li>may / might — 일 수도 (불확실)</li>
+        <li>정중함 순서: can &lt; could &lt; would &lt; would you mind</li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 형용사·부사·비교. "예쁘다, 빨리, 더 크다, 가장 좋다" — 문장에 표정을 입혀주는 단어들.</div>
+    </div>
+  </section>
+
+
+  <!-- 63: CHAPTER 5 -->
+  <section class="slide chapter" data-tag="PART 05">
+    <div class="body">
+      <div class="chapter-num">05</div>
+      <div class="chapter-title">형용사 · 부사 · 비교</div>
+      <div class="chapter-sub">예쁘다, 빨리, 더 크다, 가장 좋다. 문장에 표정을 입혀주는 단어들. 영어가 풍부해지는 챕터예요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>형용사 — 명사를 꾸미는 단어</li>
+          <li>형용사가 들어가는 위치 두 가지</li>
+          <li>여러 형용사 쓸 때 순서</li>
+          <li>부사 — 동사·형용사를 꾸미는 단어</li>
+          <li>부사 만드는 법 (보통 -ly)</li>
+          <li>빈도부사 — always, often, sometimes...</li>
+          <li>비교급 — "더 ~한" (-er / more)</li>
+          <li>최상급 — "가장 ~한" (-est / most)</li>
+          <li>good/bad 등 불규칙 비교</li>
+          <li>as ~ as — "만큼 ~한" 동등 비교</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 64: 형용사 -->
+  <section class="slide" data-tag="ADJECTIVE">
+    <h2 class="head">형용사 = <span class="pop">명사 꾸미는</span> 말</h2>
+    <div class="body">
+      <p class="lede">형용사는 명사가 어떤지 설명해줘요. big, small, happy, beautiful, tired 같은 것들. 위치는 두 군데예요.</p>
+      <div class="example"><div class="eng">She is a <em>kind</em> person. <span class="small">(명사 앞)</span></div><div class="kor">걔 친절한 사람이야</div></div>
+      <div class="example"><div class="eng">She is <em>kind</em>. <span class="small">(be동사 뒤)</span></div><div class="kor">걔 친절해</div></div>
+      <div class="example"><div class="eng">I have a <em>red</em> car.</div><div class="kor">나 빨간 차 있어</div></div>
+      <div class="example"><div class="eng">My car is <em>red</em>.</div><div class="kor">내 차는 빨간색이야</div></div>
+      <div class="example"><div class="eng">The food was <em>delicious</em>.</div><div class="kor">음식 맛있었어</div></div>
+      <div class="example"><div class="eng">It's a <em>beautiful</em> day.</div><div class="kor">날씨 좋다</div></div>
+      <div class="tip"><b>주의:</b> <i>"She is a kind."</i> ✗ — 명사 없이 a + 형용사로 끝내면 안 됨. 명사 빼려면 a도 빼서 <i>"She is kind."</i>로.</div>
+    </div>
+  </section>
+
+  <!-- 65: 형용사 순서 -->
+  <section class="slide" data-tag="ORDER">
+    <h2 class="head">형용사 여러 개일 때 <span class="pop">순서</span></h2>
+    <div class="body">
+      <p class="lede">한국어는 그냥 막 늘어놔도 되는데, 영어는 순서가 있어요. 다 외울 필요는 없고 "의견 → 크기 → 나이 → 색" 정도만 기억하세요.</p>
+      <div class="formula">의견 → 크기 → 나이 → 색깔 → 재료 → 명사</div>
+      <div class="example"><div class="eng">a <em>beautiful big old white</em> house</div><div class="kor">아름다운 크고 오래된 흰 집</div></div>
+      <div class="example"><div class="eng">a <em>nice little black</em> dog</div><div class="kor">귀여운 작고 검은 강아지</div></div>
+      <div class="example"><div class="eng">a <em>delicious hot Korean</em> soup</div><div class="kor">맛있는 뜨거운 한국 국</div></div>
+      <div class="example bad"><div class="eng">a white old big beautiful house</div></div>
+      <div class="example good"><div class="eng">a beautiful big old white house</div></div>
+      <div class="tip"><b>현실:</b> 회화에서 형용사 4개 막 쓸 일 거의 없어요. 두 개 이하면 그냥 자연스럽게 가요. 시험 보는 거 아니니까.</div>
+    </div>
+  </section>
+
+  <!-- 66: 부사 -->
+  <section class="slide" data-tag="ADVERB">
+    <h2 class="head">부사 = <span class="pop">동사를 꾸미는</span> 말</h2>
+    <div class="body">
+      <p class="lede">부사는 <b>"어떻게"</b>를 말해줘요. 빨리, 천천히, 잘, 자주 같은 것들. 보통 <b>형용사 + -ly</b>로 만들어요.</p>
+      <div class="example"><div class="eng">She runs <em>fast</em>.</div><div class="kor">걔 빨리 달려</div></div>
+      <div class="example"><div class="eng">He speaks English <em>fluently</em>. <span class="small">(fluent + ly)</span></div><div class="kor">걔 영어 유창하게 해</div></div>
+      <div class="example"><div class="eng">She sings <em>beautifully</em>.</div><div class="kor">걔 노래 잘 불러</div></div>
+      <div class="example"><div class="eng">Please speak <em>slowly</em>.</div><div class="kor">천천히 말씀해주세요</div></div>
+      <div class="example"><div class="eng">I'm <em>really</em> tired.</div><div class="kor">진짜 피곤해 — 부사가 형용사 꾸밈</div></div>
+      <div class="example"><div class="eng">She works <em>very hard</em>.</div><div class="kor">걔 진짜 열심히 일해</div></div>
+      <div class="tip"><b>예외:</b> <i>fast, hard, late, early</i>는 형용사·부사가 같은 모양. <i>"He works hard."</i> (열심히) <i>"That's a hard test."</i> (어려운)</div>
+    </div>
+  </section>
+
+  <!-- 67: 빈도부사 -->
+  <section class="slide" data-tag="FREQUENCY">
+    <h2 class="head">얼마나 자주? <span class="pop">빈도부사</span></h2>
+    <div class="body">
+      <p class="lede">"얼마나 자주" 하는지 말해주는 부사들. 자주 쓰니까 외워두면 좋아요. 위치가 살짝 까다로워요: <b>be동사 뒤, 일반동사 앞</b>.</p>
+      <table class="tbl">
+        <tr><th>빈도</th><th>부사</th><th>예시</th></tr>
+        <tr><td>100%</td><td>always</td><td class="eng-cell">I always wake up at 7.</td></tr>
+        <tr><td>~80%</td><td>usually</td><td class="eng-cell">I usually drink coffee.</td></tr>
+        <tr><td>~60%</td><td>often</td><td class="eng-cell">She often calls me.</td></tr>
+        <tr><td>~30%</td><td>sometimes</td><td class="eng-cell">We sometimes go out.</td></tr>
+        <tr><td>~10%</td><td>rarely / seldom</td><td class="eng-cell">He rarely smiles.</td></tr>
+        <tr><td>0%</td><td>never</td><td class="eng-cell">I never smoke.</td></tr>
+      </table>
+      <div class="example"><div class="eng">She is <em>always</em> late. <span class="small">(be동사 뒤)</span></div><div class="kor">걔 맨날 늦어</div></div>
+      <div class="example"><div class="eng">I <em>always</em> drink coffee. <span class="small">(일반동사 앞)</span></div><div class="kor">난 항상 커피 마셔</div></div>
+    </div>
+  </section>
+
+  <!-- 68: 비교급 -->
+  <section class="slide" data-tag="COMPARATIVE">
+    <h2 class="head">비교급 = <span class="pop">"더 ~한"</span></h2>
+    <div class="body">
+      <p class="lede">"더 크다", "더 빠르다" 할 때 비교급을 써요. 만드는 법은 단어 길이에 따라 달라요.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>짧은 단어 (1~2음절)</h3>
+          <p>형용사 + <b>-er</b><br><br>big → bigger<br>tall → taller<br>fast → faster<br>cheap → cheaper<br>old → older</p>
+        </div>
+        <div class="card">
+          <h3>긴 단어 (3음절 이상)</h3>
+          <p><b>more</b> + 형용사<br><br>beautiful → more beautiful<br>important → more important<br>expensive → more expensive<br>difficult → more difficult</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">She is <em>taller than</em> me.</div><div class="kor">걔가 나보다 키 커</div></div>
+      <div class="example"><div class="eng">This phone is <em>more expensive than</em> that one.</div><div class="kor">이 폰이 저거보다 비싸</div></div>
+      <div class="example"><div class="eng">Today is <em>hotter than</em> yesterday.</div><div class="kor">오늘이 어제보다 더워</div></div>
+      <div class="tip"><b>핵심:</b> 비교할 땐 보통 <i>than</i>이 따라와요. "~보다" 라는 뜻.</div>
+    </div>
+  </section>
+
+  <!-- 69: 최상급 -->
+  <section class="slide" data-tag="SUPERLATIVE">
+    <h2 class="head">최상급 = <span class="pop">"가장 ~한"</span></h2>
+    <div class="body">
+      <p class="lede">"제일 ~한"을 말할 땐 최상급을 써요. 짧은 단어는 -est, 긴 단어는 most를 붙여요. 앞에 <b>the</b> 잊지 말기!</p>
+      <table class="tbl">
+        <tr><th>원급</th><th>비교급</th><th>최상급</th></tr>
+        <tr><td>tall</td><td>taller</td><td class="eng-cell">the tallest</td></tr>
+        <tr><td>big</td><td>bigger</td><td class="eng-cell">the biggest</td></tr>
+        <tr><td>fast</td><td>faster</td><td class="eng-cell">the fastest</td></tr>
+        <tr><td>beautiful</td><td>more beautiful</td><td class="eng-cell">the most beautiful</td></tr>
+        <tr><td>good <span class="small">(불규칙)</span></td><td>better</td><td class="eng-cell">the best</td></tr>
+        <tr><td>bad <span class="small">(불규칙)</span></td><td>worse</td><td class="eng-cell">the worst</td></tr>
+        <tr><td>many/much</td><td>more</td><td class="eng-cell">the most</td></tr>
+      </table>
+      <div class="example"><div class="eng">This is <em>the best</em> coffee in town.</div><div class="kor">동네에서 제일 맛있는 커피야</div></div>
+      <div class="example"><div class="eng">It was <em>the worst</em> day of my life.</div><div class="kor">내 인생 최악의 날이었어</div></div>
+      <div class="example"><div class="eng">Mt. Everest is <em>the tallest</em> mountain.</div><div class="kor">에베레스트가 제일 높은 산이야</div></div>
+    </div>
+  </section>
+
+  <!-- 70: as ~ as -->
+  <section class="slide" data-tag="AS ~ AS">
+    <h2 class="head">as ~ as = <span class="pop">"~만큼 ~한"</span></h2>
+    <div class="body">
+      <p class="lede">두 개가 비슷할 때, "걔만큼 키가 커"라고 할 때 써요. <b>as + 형용사 + as</b> 패턴.</p>
+      <div class="formula">A is <span class="var">as</span> [형용사] <span class="var">as</span> B</div>
+      <div class="example"><div class="eng">He is <em>as tall as</em> me.</div><div class="kor">걔 나만큼 커</div></div>
+      <div class="example"><div class="eng">This isn't <em>as expensive as</em> that.</div><div class="kor">이게 저거만큼 비싸지 않아</div></div>
+      <div class="example"><div class="eng">She works <em>as hard as</em> her brother.</div><div class="kor">걔 자기 오빠만큼 열심히 일해</div></div>
+      <div class="example"><div class="eng">Come <em>as soon as</em> possible.</div><div class="kor">최대한 빨리 와</div></div>
+      <div class="example"><div class="eng">Eat <em>as much as</em> you want.</div><div class="kor">먹고 싶은 만큼 먹어</div></div>
+      <div class="tip"><b>실전 표현:</b> <i>as soon as possible</i> (최대한 빨리 = ASAP), <i>as much as you want</i> (원하는 만큼) — 진짜 자주 써요.</div>
+    </div>
+  </section>
+
+    <!-- 72: 파트 5 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 5">
+    <h2 class="head">파트 5 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">형용사·부사·비교 한 바퀴 끝. 영어가 훨씬 풍부해지는 도구들이에요.</p>
+      <ul class="bullets">
+        <li>형용사는 명사 앞에 또는 be동사 뒤에</li>
+        <li>부사는 형용사에 <b>-ly</b> 붙이면 보통 됨</li>
+        <li>빈도부사: be동사 뒤, 일반동사 앞 위치</li>
+        <li>비교급: 짧은 단어는 <b>-er</b>, 긴 단어는 <b>more</b></li>
+        <li>최상급: 짧은 단어 <b>-est</b>, 긴 단어 <b>most</b> + <b>the</b></li>
+        <li>good/bad 불규칙: better/best, worse/worst</li>
+        <li>as ~ as: 동등한 비교 ("~만큼")</li>
+        <li>very (강조) / too (지나치게) / so (감정)</li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 전치사와 접속사. in, on, at — 작지만 자주 틀리는 부분들. 한 방에 정리합니다.</div>
+    </div>
+  </section>
+
+
+  <!-- 73: CHAPTER 6 -->
+  <section class="slide chapter" data-tag="PART 06">
+    <div class="body">
+      <div class="chapter-num">06</div>
+      <div class="chapter-title">전치사 · 접속사</div>
+      <div class="chapter-sub">in, on, at, with, and, but, because... 작지만 안 쓰면 절대 안 되는 연결고리들. 알아두면 문장이 자연스러워져요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>시간 전치사 — in / on / at 구분법</li>
+          <li>장소 전치사 — in / on / at</li>
+          <li>자주 쓰는 전치사들 — with, for, to, from</li>
+          <li>and, but, or, so — 기본 접속사</li>
+          <li>because — 이유 표현</li>
+          <li>when, if — 시간·조건 접속사</li>
+          <li>if 절에서 시제 주의점</li>
+          <li>that — 문장 연결 접속사</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 74: 시간 in/on/at -->
+  <section class="slide" data-tag="TIME PREP">
+    <h2 class="head">시간 전치사: <span class="pop">in · on · at</span></h2>
+    <div class="body">
+      <p class="lede">한국어로 다 "~에"인데 영어는 셋으로 나뉘어요. 규칙은 의외로 간단해요.</p>
+      <table class="tbl">
+        <tr><th>전치사</th><th>쓰는 곳</th><th>예시</th></tr>
+        <tr><td>at</td><td>구체적 시각·시점</td><td class="eng-cell">at 7 o'clock, at noon, at night</td></tr>
+        <tr><td>on</td><td>요일·날짜</td><td class="eng-cell">on Monday, on July 4th</td></tr>
+        <tr><td>in</td><td>월·년·계절·하루의 일부</td><td class="eng-cell">in May, in 2024, in the morning</td></tr>
+      </table>
+      <div class="example"><div class="eng">Let's meet <em>at</em> 6 <em>on</em> Friday.</div><div class="kor">금요일 6시에 만나자</div></div>
+      <div class="example"><div class="eng">She was born <em>in</em> 1995.</div><div class="kor">걔 1995년생이야</div></div>
+      <div class="example"><div class="eng">I usually exercise <em>in</em> the morning.</div><div class="kor">난 보통 아침에 운동해</div></div>
+      <div class="example"><div class="eng">My birthday is <em>on</em> March 15.</div><div class="kor">내 생일은 3월 15일이야</div></div>
+      <div class="tip"><b>외우는 법:</b> 좁을수록 at, 넓을수록 in. 그 사이 (요일·날짜)는 on. <i>at night</i>은 예외니까 통째로 외우세요.</div>
+    </div>
+  </section>
+
+  <!-- 75: 장소 in/on/at -->
+  <section class="slide" data-tag="PLACE PREP">
+    <h2 class="head">장소 전치사: <span class="pop">in · on · at</span></h2>
+    <div class="body">
+      <p class="lede">장소도 비슷한 패턴이에요. <b>안에 있냐(in), 위에 있냐(on), 한 지점이냐(at)</b>.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>in (안에)</h3>
+          <p><i>in the room<br>in Seoul<br>in the car<br>in my bag</i></p>
+        </div>
+        <div class="card">
+          <h3>on (위·표면)</h3>
+          <p><i>on the table<br>on the wall<br>on the bus<br>on the train</i></p>
+        </div>
+        <div class="card">
+          <h3>at (지점)</h3>
+          <p><i>at home<br>at the door<br>at the station<br>at school</i></p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">I live <em>in</em> Seoul. I work <em>at</em> a hospital.</div><div class="kor">서울에 살아. 병원에서 일해</div></div>
+      <div class="example"><div class="eng">There's a book <em>on</em> the table.</div><div class="kor">테이블 위에 책 있어</div></div>
+      <div class="example"><div class="eng">I'll meet you <em>at</em> the cafe.</div><div class="kor">카페에서 만나자</div></div>
+      <div class="tip"><b>헷갈리는 거:</b> <i>in the car</i> (작아서 in) vs <i>on the bus</i> (커서 on, 위에 올라타는 느낌) — 굳이 외우려 하지 말고 자주 봐서 익숙해지기.</div>
+    </div>
+  </section>
+
+  <!-- 76: 자주 쓰는 전치사 -->
+  <section class="slide" data-tag="COMMON PREP">
+    <h2 class="head">자주 쓰는 <span class="pop">전치사들</span></h2>
+    <div class="body">
+      <p class="lede">이것들도 자주 만나니까 한 번 훑고 가요.</p>
+      <div class="grid-2">
+        <ul class="bullets">
+          <li><b>with</b> · ~와 함께 → <i>with my friends</i></li>
+          <li><b>for</b> · ~을 위해 → <i>a gift for you</i></li>
+          <li><b>to</b> · ~로 → <i>go to school</i></li>
+          <li><b>from</b> · ~에서부터 → <i>from Seoul</i></li>
+          <li><b>about</b> · ~에 관해 → <i>talk about it</i></li>
+        </ul>
+        <ul class="bullets">
+          <li><b>by</b> · ~로/까지 → <i>by bus, by 5pm</i></li>
+          <li><b>of</b> · ~의 → <i>a cup of coffee</i></li>
+          <li><b>between</b> · 사이 → <i>between us</i></li>
+          <li><b>under</b> · 아래 → <i>under the table</i></li>
+          <li><b>near</b> · 근처 → <i>near my house</i></li>
+        </ul>
+      </div>
+      <div class="example"><div class="eng">I went <em>to</em> the park <em>with</em> my dog.</div><div class="kor">강아지랑 같이 공원 갔어</div></div>
+      <div class="example"><div class="eng">This gift is <em>for</em> you, <em>from</em> me.</div><div class="kor">이거 내가 너 주는 선물이야</div></div>
+      <div class="example"><div class="eng">I'll be home <em>by</em> 10.</div><div class="kor">10시까지 집에 갈게</div></div>
+    </div>
+  </section>
+
+  <!-- 77: and / but / or -->
+  <section class="slide" data-tag="CONJUNCTIONS">
+    <h2 class="head">기본 접속사: <span class="pop">and · but · or</span></h2>
+    <div class="body">
+      <p class="lede">두 문장이나 단어를 연결하는 접착제 같은 거예요.</p>
+      <div class="example"><div class="eng">I like coffee <em>and</em> tea.</div><div class="kor">커피랑 차 좋아해 — 추가</div></div>
+      <div class="example"><div class="eng">It's cheap, <em>but</em> good.</div><div class="kor">싸지만 좋아 — 반대</div></div>
+      <div class="example"><div class="eng">Coffee <em>or</em> tea?</div><div class="kor">커피 아니면 차? — 선택</div></div>
+      <div class="example"><div class="eng">I was tired, <em>so</em> I went home.</div><div class="kor">피곤해서 집에 갔어 — 결과</div></div>
+      <div class="example"><div class="eng">She's smart <em>and</em> kind.</div><div class="kor">걔 똑똑하고 친절해</div></div>
+      <div class="example"><div class="eng">I want to go, <em>but</em> I can't.</div><div class="kor">가고 싶은데 못 가</div></div>
+      <div class="example"><div class="eng">Do you want it hot <em>or</em> cold?</div><div class="kor">뜨거운 거 차가운 거?</div></div>
+    </div>
+  </section>
+
+  <!-- 78: because / so -->
+  <section class="slide" data-tag="BECAUSE">
+    <h2 class="head">이유 말할 때: <span class="pop">because</span></h2>
+    <div class="body">
+      <p class="lede"><b>because</b>는 "왜냐하면"이에요. 이유를 설명할 때 진짜 자주 써요.</p>
+      <div class="example"><div class="eng">I'm tired <em>because</em> I worked all day.</div><div class="kor">하루 종일 일해서 피곤해</div></div>
+      <div class="example"><div class="eng"><em>Because</em> it was raining, we stayed home.</div><div class="kor">비가 와서 집에 있었어</div></div>
+      <div class="example"><div class="eng">She left <em>because</em> she was angry.</div><div class="kor">걔 화나서 가버렸어</div></div>
+      <div class="example"><div class="eng">I can't come <em>because</em> I'm busy.</div><div class="kor">바빠서 못 가</div></div>
+      <div class="grid-2">
+        <div class="card"><h3>because + 이유</h3><p>"왜냐하면"<br><i>I'm tired because I worked.</i></p></div>
+        <div class="card"><h3>so + 결과</h3><p>"그래서"<br><i>I worked, so I'm tired.</i></p></div>
+      </div>
+      <div class="tip"><b>차이:</b> 같은 내용을 because는 "결과부터 → 이유", so는 "이유 → 결과" 순서로 말해요.</div>
+    </div>
+  </section>
+
+  <!-- 79: when / if -->
+  <section class="slide" data-tag="WHEN / IF">
+    <h2 class="head">when · if = <span class="pop">"~할 때 / 만약"</span></h2>
+    <div class="body">
+      <p class="lede"><b>when</b>은 "~할 때", <b>if</b>는 "만약 ~라면". 둘 다 진짜 자주 써요.</p>
+      <div class="example"><div class="eng">Call me <em>when</em> you arrive.</div><div class="kor">도착하면 전화해</div></div>
+      <div class="example"><div class="eng"><em>When</em> I was a kid, I loved candy.</div><div class="kor">어릴 때 사탕 좋아했어</div></div>
+      <div class="example"><div class="eng"><em>If</em> it rains, we'll stay home.</div><div class="kor">비 오면 집에 있을 거야</div></div>
+      <div class="example"><div class="eng"><em>If</em> you're hungry, eat something.</div><div class="kor">배고프면 뭐 좀 먹어</div></div>
+      <div class="example bad"><div class="eng">If it <em>will rain</em> tomorrow...</div></div>
+      <div class="example good"><div class="eng">If it <em>rains</em> tomorrow, I'll stay home.</div><div class="kor">내일 비 오면 집에 있을게</div></div>
+      <div class="tip"><b>주의:</b> when/if 뒤에서는 미래 일이라도 <b>현재형</b>으로 써요. <i>"If it will rain"</i> ✗ → <i>"If it rains"</i> ✓ 한국 사람들이 자주 틀려요.</div>
+    </div>
+  </section>
+
+  <!-- 80: that 접속사 -->
+  <section class="slide" data-tag="THAT">
+    <h2 class="head">that = <span class="pop">"~라는 것"</span></h2>
+    <div class="body">
+      <p class="lede">that은 문장과 문장을 묶어줘요. 한국어 "~라는 것을, ~라고"에 해당해요. 회화에선 자주 생략돼요.</p>
+      <div class="example"><div class="eng">I think <em>(that)</em> she's right.</div><div class="kor">걔 말이 맞는 것 같아</div></div>
+      <div class="example"><div class="eng">I know <em>(that)</em> you're tired.</div><div class="kor">너 피곤한 거 알아</div></div>
+      <div class="example"><div class="eng">She said <em>(that)</em> she'll come.</div><div class="kor">걔가 온다고 했어</div></div>
+      <div class="example"><div class="eng">I hope <em>(that)</em> you feel better.</div><div class="kor">네가 나아지길 바라</div></div>
+      <div class="example"><div class="eng">It's true <em>(that)</em> she's smart.</div><div class="kor">걔 똑똑한 거 사실이야</div></div>
+      <div class="tip"><b>회화 팁:</b> <i>think, know, say, hope, believe</i> 같은 동사 뒤의 that은 거의 다 생략해요. <i>"I think she's nice."</i> 자연스러워요.</div>
+    </div>
+  </section>
+
+    <!-- 82: 파트 6 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 6">
+    <h2 class="head">파트 6 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">전치사·접속사 한 바퀴 끝. 작은 단어들이지만 문장의 자연스러움을 결정해요.</p>
+      <ul class="bullets">
+        <li>시간: <b>at</b> (좁음) → <b>on</b> (요일/날짜) → <b>in</b> (넓음)</li>
+        <li>장소: <b>in</b> (안) / <b>on</b> (위) / <b>at</b> (지점)</li>
+        <li>and · but · or · so 기본 접속사</li>
+        <li><b>because</b> = 이유 / <b>so</b> = 결과</li>
+        <li><b>when</b> = ~할 때 / <b>if</b> = 만약</li>
+        <li>when, if 뒤에는 <b>현재형</b> (미래 의미여도)</li>
+        <li><b>that</b> = "~라는 것", 회화에선 자주 생략</li>
+        <li>동사 + 전치사 짝꿍은 통째로 외우기</li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> to부정사·동명사·분사. 동사를 다른 품사처럼 쓰는 방법들. 이거 알면 표현이 확 늘어요.</div>
+    </div>
+  </section>
+
+
+  <!-- 83: CHAPTER 7 -->
+  <section class="slide chapter" data-tag="PART 07">
+    <div class="body">
+      <div class="chapter-num">07</div>
+      <div class="chapter-title">to부정사 · 동명사 · 분사</div>
+      <div class="chapter-sub">to부정사? 동명사? 동사를 명사처럼, 형용사처럼 쓰는 방법들. 이거 알면 표현이 두 배로 늘어요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>to + 동사 = "~하기, ~하는 것"</li>
+          <li>동명사 (동사 + ing) = 동사를 명사로</li>
+          <li>to 좋아하는 동사 vs ing 좋아하는 동사</li>
+          <li>전치사 뒤에는 무조건 -ing</li>
+          <li>분사 — 동사를 형용사처럼 쓰기</li>
+          <li>-ing 분사 (능동) vs p.p. 분사 (수동)</li>
+          <li>boring vs bored 차이</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 84: to부정사 -->
+  <section class="slide" data-tag="TO-INFINITIVE">
+    <h2 class="head">to + 동사 = <span class="pop">"~하기, ~하는 것"</span></h2>
+    <div class="body">
+      <p class="lede">동사를 명사처럼 쓰고 싶을 때 <b>to + 동사원형</b>으로 만들어요. "공부하기", "먹는 것" 같은 거.</p>
+      <div class="example"><div class="eng">I want <em>to learn</em> English.</div><div class="kor">영어 배우고 싶어</div></div>
+      <div class="example"><div class="eng">I like <em>to read</em> books.</div><div class="kor">책 읽는 거 좋아해</div></div>
+      <div class="example"><div class="eng">It's hard <em>to wake up</em> early.</div><div class="kor">일찍 일어나는 거 힘들어</div></div>
+      <div class="example"><div class="eng">My dream is <em>to travel</em> the world.</div><div class="kor">내 꿈은 세계 여행하는 거야</div></div>
+      <div class="example"><div class="eng">She decided <em>to quit</em> her job.</div><div class="kor">걔 일 그만두기로 했어</div></div>
+      <div class="example"><div class="eng">I need <em>to buy</em> some milk.</div><div class="kor">우유 좀 사야 해</div></div>
+      <div class="tip"><b>주의:</b> to 뒤에는 항상 <b>동사 원형</b>. <i>to studies</i> ✗ → <i>to study</i> ✓</div>
+    </div>
+  </section>
+
+  <!-- 85: 동명사 -->
+  <section class="slide" data-tag="GERUND">
+    <h2 class="head">동사 + ing = <span class="pop">동명사</span></h2>
+    <div class="body">
+      <p class="lede">동사를 명사처럼 쓰는 또 다른 방법. <b>동사 + ing</b>. 의미는 to부정사랑 거의 같아요.</p>
+      <div class="example"><div class="eng">I like <em>reading</em> books.</div><div class="kor">책 읽기 좋아해</div></div>
+      <div class="example"><div class="eng"><em>Swimming</em> is fun.</div><div class="kor">수영은 재밌어 — 주어 자리</div></div>
+      <div class="example"><div class="eng">Thanks for <em>helping</em> me.</div><div class="kor">도와줘서 고마워 — 전치사 뒤</div></div>
+      <div class="example"><div class="eng">She's good at <em>cooking</em>.</div><div class="kor">걔 요리 잘해</div></div>
+      <div class="example"><div class="eng">I'm interested in <em>learning</em> Spanish.</div><div class="kor">스페인어 배우는 거에 관심 있어</div></div>
+      <div class="example bad"><div class="eng">Thanks for <em>to help</em> me.</div></div>
+      <div class="example good"><div class="eng">Thanks for <em>helping</em> me.</div></div>
+      <div class="tip"><b>중요:</b> 전치사(<i>for, of, in, at, about, by...</i>) 뒤에는 무조건 동명사(-ing)예요. to부정사 못 씀!</div>
+    </div>
+  </section>
+
+  <!-- 86: to vs ing -->
+  <section class="slide" data-tag="TO vs ING">
+    <h2 class="head">to부정사 vs 동명사 <span class="pop">언제 뭘?</span></h2>
+    <div class="body">
+      <p class="lede">완벽한 규칙은 없는데, 뒤에 나오는 동사에 따라 정해져 있어요. 자주 쓰는 거 정리.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>to부정사를 좋아하는 동사</h3>
+          <p>want, need, decide, plan,<br>hope, expect, promise,<br>learn, would like, try<br><br><i>I want to go.</i><br><i>I decided to leave.</i></p>
+        </div>
+        <div class="card">
+          <h3>동명사(ing)를 좋아하는 동사</h3>
+          <p>enjoy, finish, mind, avoid,<br>keep, stop, suggest,<br>practice, consider<br><br><i>I enjoy reading.</i><br><i>I finished eating.</i></p>
+        </div>
+      </div>
+      <div class="example"><div class="eng">I <em>want to</em> travel to Europe.</div><div class="kor">유럽 여행 가고 싶어</div></div>
+      <div class="example"><div class="eng">She <em>enjoys</em> <em>watching</em> movies.</div><div class="kor">걔 영화 보는 거 좋아해</div></div>
+      <div class="example"><div class="eng">Do you <em>mind</em> <em>opening</em> the window?</div><div class="kor">창문 좀 열어주시겠어요?</div></div>
+      <div class="tip"><b>둘 다 OK:</b> <i>like, love, hate, start, begin</i>은 둘 다 써도 됨. 의미 거의 같아요. <i>"I like reading"</i> = <i>"I like to read"</i></div>
+    </div>
+  </section>
+
+    <!-- 88: 분사 -->
+  <section class="slide" data-tag="PARTICIPLE">
+    <h2 class="head">분사 = <span class="pop">동사가 형용사로</span></h2>
+    <div class="body">
+      <p class="lede">동사가 형용사처럼 쓰일 때가 있어요. <b>-ing</b>는 "~하는", <b>p.p.(과거분사)</b>는 "~된".</p>
+      <div class="example"><div class="eng">a <em>sleeping</em> baby</div><div class="kor">자고 있는 아기 — 능동, 진행</div></div>
+      <div class="example"><div class="eng">a <em>broken</em> chair</div><div class="kor">부서진 의자 — 수동, 완료</div></div>
+      <div class="example"><div class="eng">a <em>crying</em> child</div><div class="kor">우는 아이</div></div>
+      <div class="example"><div class="eng">a <em>used</em> car</div><div class="kor">중고차 (사용된 차)</div></div>
+      <div class="example"><div class="eng">The movie is <em>boring</em>. <span class="small">(영화가 지루함)</span></div></div>
+      <div class="example"><div class="eng">I'm <em>bored</em>. <span class="small">(내가 지루해함)</span></div></div>
+      <div class="tip"><b>헷갈리는 거:</b> <b>사물·상황은 -ing</b> (boring, exciting, interesting), <b>사람의 감정은 -ed</b> (bored, excited, interested). "그 영화 재밌어" = <i>The movie is exciting</i>. "나 재밌어" = <i>I'm excited</i>.</div>
+    </div>
+  </section>
+
+  <!-- 89: 파트 7 정리 -->
+  <section class="slide" data-tag="REVIEW · PART 7">
+    <h2 class="head">파트 7 <span class="pop">정리</span></h2>
+    <div class="body">
+      <p class="lede">동사를 다른 품사처럼 쓰는 방법들. 처음엔 복잡해 보이지만 패턴은 단순해요.</p>
+      <ul class="bullets">
+        <li><b>to + 동사</b> = "~하기/~하는 것/~하러"</li>
+        <li><b>동사 + ing</b> (동명사) = 의미 비슷, 위치 따라 선택</li>
+        <li>want, plan, decide, hope → <b>to 좋아함</b></li>
+        <li>enjoy, finish, avoid, mind → <b>ing 좋아함</b></li>
+        <li>like, love, hate, start → 둘 다 OK</li>
+        <li><b>전치사 뒤는 무조건 -ing</b></li>
+        <li><b>-ing 분사</b>: ~하는 (능동) / <b>p.p. 분사</b>: ~된 (수동)</li>
+        <li>boring (상황 지루) vs bored (사람 지루해함)</li>
+      </ul>
+      <div class="tip"><b>다음 파트:</b> 관계대명사·의문문. who, which, that으로 문장 늘리기와 5W 1H 질문법.</div>
+    </div>
+  </section>
+
+
+  <!-- 90: CHAPTER 8 -->
+  <section class="slide chapter" data-tag="PART 08">
+    <div class="body">
+      <div class="chapter-num">08</div>
+      <div class="chapter-title">관계대명사 · 의문문</div>
+      <div class="chapter-sub">who, which, that — 명사를 길게 설명하는 마법. 그리고 5W 1H로 다양하게 질문하는 법.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>관계대명사 — 두 문장을 합치는 도구</li>
+          <li>who (사람) / which (사물) / that (둘 다)</li>
+          <li>의문사 5W 1H</li>
+          <li>의문사 의문문 만드는 공식</li>
+          <li>how + 형용사 활용 (how old, how much...)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 91: 관계대명사 개념 -->
+  <section class="slide" data-tag="RELATIVE">
+    <h2 class="head">관계대명사 = <span class="pop">두 문장을 합치기</span></h2>
+    <div class="body">
+      <p class="lede">"내가 어제 만난 사람"처럼 명사 뒤에 설명을 길게 붙일 때 써요. <b>who, which, that</b>이 대표적.</p>
+      <div class="example"><div class="eng">I have a friend. + She lives in NYC.</div></div>
+      <div class="example good"><div class="eng">I have a friend <em>who</em> lives in NYC.</div><div class="kor">나 뉴욕에 사는 친구가 있어</div></div>
+      <div class="example"><div class="eng">This is the book. + I bought it yesterday.</div></div>
+      <div class="example good"><div class="eng">This is the book <em>that</em> I bought yesterday.</div><div class="kor">이게 내가 어제 산 책이야</div></div>
+      <div class="tip"><b>핵심:</b> 명사 뒤에 who/which/that을 끼우고 두 번째 문장을 이어 붙인다고 생각하세요. 한국어와 어순이 반대예요 — 한국어는 "내가 어제 산 책", 영어는 "the book that I bought yesterday".</div>
+    </div>
+  </section>
+
+  <!-- 92: who / which / that -->
+  <section class="slide" data-tag="WHO/WHICH/THAT">
+    <h2 class="head">who · which · that <span class="pop">언제 뭘?</span></h2>
+    <div class="body">
+      <table class="tbl">
+        <tr><th>관계대명사</th><th>쓰는 대상</th><th>예시</th></tr>
+        <tr><td>who</td><td>사람</td><td class="eng-cell">the man who lives there</td></tr>
+        <tr><td>which</td><td>사물·동물</td><td class="eng-cell">the book which I bought</td></tr>
+        <tr><td>that</td><td>둘 다 OK</td><td class="eng-cell">the man / book that ...</td></tr>
+      </table>
+      <div class="example"><div class="eng">The girl <em>who</em> called me is my sister.</div><div class="kor">나한테 전화한 그 여자애는 내 여동생이야</div></div>
+      <div class="example"><div class="eng">I lost the keys <em>that</em> you gave me.</div><div class="kor">네가 준 열쇠 잃어버렸어</div></div>
+      <div class="example"><div class="eng">Do you know the song <em>which</em> is playing?</div><div class="kor">지금 나오는 노래 알아?</div></div>
+      <div class="example"><div class="eng">She's the person <em>that</em> helped me.</div><div class="kor">걔가 날 도와준 사람이야</div></div>
+      <div class="tip"><b>회화 팁:</b> 사람·사물 가리지 않고 <i>that</i>으로 통일해도 거의 다 통해요. 헷갈리면 그냥 that.</div>
+    </div>
+  </section>
+
+  <!-- 93: 의문사 -->
+  <section class="slide" data-tag="WH-QUESTIONS">
+    <h2 class="head">의문사 <span class="pop">5W 1H</span></h2>
+    <div class="body">
+      <p class="lede">"누가, 언제, 어디서, 뭘, 왜, 어떻게" 같은 정보를 물을 때 쓰는 단어들. 영어로는 다 W나 H로 시작.</p>
+      <div class="grid-2">
+        <ul class="bullets">
+          <li><b>who</b> — 누구</li>
+          <li><b>what</b> — 무엇</li>
+          <li><b>when</b> — 언제</li>
+        </ul>
+        <ul class="bullets">
+          <li><b>where</b> — 어디</li>
+          <li><b>why</b> — 왜</li>
+          <li><b>how</b> — 어떻게</li>
+        </ul>
+      </div>
+      <div class="example"><div class="eng"><em>Who</em> is that?</div><div class="kor">저 사람 누구야?</div></div>
+      <div class="example"><div class="eng"><em>What</em> is your name?</div><div class="kor">이름이 뭐야?</div></div>
+      <div class="example"><div class="eng"><em>When</em> is your birthday?</div><div class="kor">생일 언제야?</div></div>
+      <div class="example"><div class="eng"><em>Where</em> do you live?</div><div class="kor">어디 살아?</div></div>
+      <div class="example"><div class="eng"><em>Why</em> are you late?</div><div class="kor">왜 늦었어?</div></div>
+      <div class="example"><div class="eng"><em>How</em> do you feel?</div><div class="kor">기분 어때?</div></div>
+    </div>
+  </section>
+
+  <!-- 94: 의문사 패턴 -->
+  <section class="slide" data-tag="WH-PATTERN">
+    <h2 class="head">의문사 의문문 <span class="pop">공식</span></h2>
+    <div class="body">
+      <p class="lede">의문사로 질문할 때의 공식은 <b>의문사 + (be/do/조동사) + 주어 + ...?</b></p>
+      <div class="formula"><span class="var">의문사</span> + <span class="var">be/do/will</span> + 주어 + 동사 ?</div>
+      <div class="example"><div class="eng"><em>What</em> are you doing?</div><div class="kor">뭐 하고 있어?</div></div>
+      <div class="example"><div class="eng"><em>Where</em> do you live?</div><div class="kor">어디 살아?</div></div>
+      <div class="example"><div class="eng"><em>Why</em> did she leave?</div><div class="kor">걔 왜 갔어?</div></div>
+      <div class="example"><div class="eng"><em>How</em> are you?</div><div class="kor">어떻게 지내?</div></div>
+      <div class="example"><div class="eng"><em>When</em> will you come back?</div><div class="kor">언제 돌아와?</div></div>
+      <div class="example"><div class="eng"><em>What</em> do you want for dinner?</div><div class="kor">저녁 뭐 먹고 싶어?</div></div>
+      <div class="tip"><b>꿀팁:</b> 그냥 yes/no 질문(<i>Are you...? Do you...?</i>)에서 맨 앞에 의문사만 붙이면 끝. <i>Are you tired?</i> → <i>Why are you tired?</i></div>
+    </div>
+  </section>
+
+  <!-- 95: how 활용 -->
+  <section class="slide" data-tag="HOW...">
+    <h2 class="head">how + 형용사 <span class="pop">대박 활용</span></h2>
+    <div class="body">
+      <p class="lede">how는 혼자 쓰면 "어떻게"인데, 뒤에 단어를 붙이면 의미가 확 달라져요.</p>
+      <ul class="bullets">
+        <li><b>How old</b> — 몇 살 → <i>How old are you?</i></li>
+        <li><b>How tall</b> — 키가 얼마 → <i>How tall is he?</i></li>
+        <li><b>How much</b> — 얼마 (돈, 양) → <i>How much is it?</i></li>
+        <li><b>How many</b> — 몇 개 → <i>How many books?</i></li>
+        <li><b>How long</b> — 얼마나 오래 → <i>How long does it take?</i></li>
+        <li><b>How often</b> — 얼마나 자주 → <i>How often do you exercise?</i></li>
+        <li><b>How far</b> — 얼마나 멀리 → <i>How far is the station?</i></li>
+        <li><b>How about</b> — ~는 어때 → <i>How about pizza?</i></li>
+      </ul>
+      <div class="example"><div class="eng"><em>How long</em> have you lived here?</div><div class="kor">여기 산 지 얼마나 됐어?</div></div>
+      <div class="example"><div class="eng"><em>How about</em> meeting at 7?</div><div class="kor">7시에 만나는 거 어때?</div></div>
+      <div class="tip"><b>실전:</b> <i>How about...?</i>은 회화에서 진짜 자주 써요. 제안할 때 부드러운 표현이에요.</div>
+    </div>
+  </section>
+
+
+  <!-- 96: CHAPTER 9 -->
+  <section class="slide chapter" data-tag="PART 09">
+    <div class="body">
+      <div class="chapter-num">09</div>
+      <div class="chapter-title">수동태 · 가정법</div>
+      <div class="chapter-sub">"~당하다"라는 표현, 그리고 "~라면 ~할 텐데" 같은 상상 표현. 마지막 문법 산.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>수동태 — be동사 + 과거분사(p.p.)</li>
+          <li>수동태 시제별 표현</li>
+          <li>가정법 if — 현실 / 현재 가정 / 과거 가정</li>
+          <li>I wish — 현실 반대 소망</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 97: 수동태 -->
+  <section class="slide" data-tag="PASSIVE">
+    <h2 class="head">수동태 = <span class="pop">"~당하다"</span></h2>
+    <div class="body">
+      <p class="lede">누가 했는지보다 <b>"누가 당했는지"</b>가 중요할 때 써요. 공식은 <b>be동사 + p.p.</b>.</p>
+      <div class="formula">주어 + <span class="var">be동사</span> + <span class="var">p.p.</span> (+ by 행위자)</div>
+      <div class="example"><div class="eng">English <em>is spoken</em> here.</div><div class="kor">여기선 영어를 써요</div></div>
+      <div class="example"><div class="eng">The cake <em>was eaten</em> by him.</div><div class="kor">케이크는 걔가 다 먹었어</div></div>
+      <div class="example"><div class="eng">My phone <em>was stolen</em>.</div><div class="kor">내 폰 도난당했어 — 누가 훔쳤는지 모름</div></div>
+      <div class="example"><div class="eng">The Mona Lisa <em>was painted</em> by Da Vinci.</div><div class="kor">모나리자는 다빈치가 그렸어</div></div>
+      <div class="example"><div class="eng">This book <em>is loved</em> by many people.</div><div class="kor">이 책은 많은 사람들이 좋아해</div></div>
+      <table class="tbl">
+        <tr><th>능동 (그냥 문장)</th><th>수동 (~당하다)</th></tr>
+        <tr><td class="eng-cell">He broke the window.</td><td class="eng-cell">The window was broken.</td></tr>
+        <tr><td class="eng-cell">She wrote the book.</td><td class="eng-cell">The book was written by her.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 98: 수동태 시제 -->
+  <section class="slide" data-tag="PASSIVE TENSES">
+    <h2 class="head">수동태도 <span class="pop">시제 있어요</span></h2>
+    <div class="body">
+      <p class="lede">be동사 부분만 시제에 맞게 바꾸면 돼요. p.p.는 그대로.</p>
+      <table class="tbl">
+        <tr><th>시제</th><th>예시</th></tr>
+        <tr><td>현재</td><td class="eng-cell">It is made in Korea.</td></tr>
+        <tr><td>과거</td><td class="eng-cell">It was built in 1990.</td></tr>
+        <tr><td>미래</td><td class="eng-cell">It will be done tomorrow.</td></tr>
+        <tr><td>현재완료</td><td class="eng-cell">It has been finished.</td></tr>
+        <tr><td>진행</td><td class="eng-cell">It is being made now.</td></tr>
+      </table>
+      <div class="example"><div class="eng">My car <em>is being repaired</em>.</div><div class="kor">내 차 수리받고 있어</div></div>
+      <div class="example"><div class="eng">The package <em>will be delivered</em> tomorrow.</div><div class="kor">소포 내일 배송돼</div></div>
+      <div class="example"><div class="eng">The work <em>has been done</em>.</div><div class="kor">일 다 끝났어</div></div>
+      <div class="tip"><b>실생활:</b> 광고·뉴스·공지에서 진짜 자주 봐요. <i>"Made in Korea"</i>, <i>"Delivered yesterday"</i> — 다 수동태.</div>
+    </div>
+  </section>
+
+  <!-- 99: 가정법 -->
+  <section class="slide" data-tag="IF-CLAUSE">
+    <h2 class="head">"~라면" <span class="pop">if</span> 의 세 얼굴</h2>
+    <div class="body">
+      <p class="lede">"비 오면 안 가" vs "비 오면 안 갈 텐데" vs "비 왔으면 안 갔을 텐데" — 한국어도 미묘하게 다르죠? 영어도 마찬가지.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>현실 가능</h3>
+          <p>If + 현재, will + 동사<br><br><i>If it rains, I won't go.</i><br>비 오면 안 갈게<br>(실제 일어날 수 있음)</p>
+        </div>
+        <div class="card">
+          <h3>현재 가정 (반대)</h3>
+          <p>If + 과거, would + 동사<br><br><i>If I had money, I would buy it.</i><br>돈 있으면 살 텐데<br>(지금 돈 없음)</p>
+        </div>
+        <div class="card">
+          <h3>과거 가정 (반대)</h3>
+          <p>If + had p.p., would have p.p.<br><br><i>If I had known, I would have called.</i><br>알았으면 전화했을 텐데<br>(과거 일 후회)</p>
+        </div>
+      </div>
+      <div class="example"><div class="eng"><em>If</em> I <em>were</em> you, I <em>would tell</em> her.</div><div class="kor">내가 너라면 걔한테 말할 거야 — 가정법에선 was 대신 were</div></div>
+      <div class="tip"><b>I wish:</b> "~였으면 좋겠다"는 <i>I wish I were rich.</i> (부자라면 좋겠다) — 현실의 반대.</div>
+    </div>
+  </section>
+
+  <!-- 100: CHAPTER 10 -->
+  <section class="slide chapter" data-tag="PART 10">
+    <div class="body">
+      <div class="chapter-num">10</div>
+      <div class="chapter-title">실전 회화 표현</div>
+      <div class="chapter-sub">교과서엔 잘 안 나오지만, 실제 대화에선 매일 쓰이는 패턴들. 마무리 챕터예요.</div>
+      <div class="learn-panel">
+        <div class="learn-label">▼ 이 챕터에서 배우는 것</div>
+        <ul>
+          <li>gonna · wanna · gotta — 회화 축약형</li>
+          <li>kinda · sorta — 약간, 좀</li>
+          <li>맞장구 표현 (Really? Sure! Got it!)</li>
+          <li>마지막 학습 조언 — 영어 잘하는 법</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 101: 회화 핵심 표현 -->
+  <section class="slide" data-tag="REAL ENGLISH">
+    <h2 class="head">원어민이 진짜 자주 쓰는 <span class="pop">패턴</span></h2>
+    <div class="body">
+      <p class="lede">문법책엔 잘 안 나오지만, 영어 영상 보면 1분에 한 번씩 듣게 되는 표현들이에요.</p>
+      <ul class="bullets">
+        <li><b>I'm gonna ~</b> = I'm going to ~ → <i>I'm gonna eat.</i></li>
+        <li><b>I wanna ~</b> = I want to ~ → <i>I wanna go home.</i></li>
+        <li><b>got to / gotta ~</b> = have to → <i>I gotta go.</i></li>
+        <li><b>kind of / kinda</b> = 약간, 좀 → <i>It's kinda hard.</i></li>
+        <li><b>You know what?</b> → "있잖아, 그거 알아?"</li>
+        <li><b>By the way</b> → "그건 그렇고"</li>
+        <li><b>I mean...</b> → "그러니까, 내 말은"</li>
+        <li><b>Anyway</b> → "어쨌든"</li>
+      </ul>
+      <div class="example"><div class="eng"><em>I'm gonna</em> grab some coffee. You <em>wanna</em> come?</div><div class="kor">커피 사러 갈 건데, 같이 갈래?</div></div>
+      <div class="tip"><b>주의:</b> 공식 시험이나 이메일에선 줄임말 안 써요. 회화·메시지용입니다.</div>
+    </div>
+  </section>
+
+  <!-- 102: 짧은 응답 -->
+  <section class="slide" data-tag="SHORT REPLIES">
+    <h2 class="head">짧게 대답하는 <span class="pop">맞장구</span></h2>
+    <div class="body">
+      <p class="lede">대화 중간에 "응", "그래?", "진짜?" 같은 맞장구가 중요해요. 영어도 마찬가지.</p>
+      <div class="grid-2">
+        <ul class="bullets">
+          <li><b>Really?</b> — 진짜?</li>
+          <li><b>Right.</b> — 맞아</li>
+          <li><b>Exactly.</b> — 그게 그거</li>
+          <li><b>Sure.</b> — 물론</li>
+          <li><b>Of course.</b> — 당연하지</li>
+          <li><b>Totally.</b> — 완전</li>
+        </ul>
+        <ul class="bullets">
+          <li><b>No way!</b> — 말도 안 돼!</li>
+          <li><b>Got it.</b> — 알겠어</li>
+          <li><b>Sounds good.</b> — 좋아</li>
+          <li><b>Makes sense.</b> — 그렇구나</li>
+          <li><b>I see.</b> — 아 그래</li>
+          <li><b>For real?</b> — 진심?</li>
+        </ul>
+      </div>
+      <div class="tip"><b>꿀팁:</b> 대화 중에 이런 거 한두 개씩 넣으면 영어가 자연스럽게 들려요. 입에 익을 때까지 따라 해보세요.</div>
+    </div>
+  </section>
+
+  <!-- 103: 마지막 조언 -->
+  <section class="slide" data-tag="LAST WORDS">
+    <h2 class="head">진짜 마지막 <span class="pop">조언</span></h2>
+    <div class="body">
+      <p class="lede">여기까지 따라온 분, 진심으로 박수. 마지막으로 영어 공부하면서 명심하면 좋은 것들.</p>
+      <ul class="bullets">
+        <li><b>완벽주의 버리세요.</b> 틀려도 의사소통만 되면 OK.</li>
+        <li><b>문법책 한 권 끝내는 것보다 매일 5분이 낫습니다.</b></li>
+        <li><b>들리는 만큼 말할 수 있어요.</b> 듣기 비중을 늘리세요.</li>
+        <li><b>좋아하는 콘텐츠를 영어로 보세요.</b> 재미없으면 못 버팁니다.</li>
+        <li><b>같은 표현을 자꾸 만나야 진짜 익혀져요.</b></li>
+        <li><b>외국인 만나면 일단 입을 떼세요.</b> 그게 시작입니다.</li>
+        <li><b>문법은 도구일 뿐.</b> 시험 보려고 영어 하는 거 아니잖아요?</li>
+      </ul>
+      <div class="tip"><b>핵심:</b> 영어는 외우는 게 아니라 <i>익숙해지는 거예요.</i> 매일 조금씩, 꾸준히. 그게 답이에요.</div>
+    </div>
+  </section>
+
+  <!-- 104: 마무리 -->
+  <section class="slide cover" data-tag="THE END">
+    <div class="kicker">SLIDE END · GREAT JOB</div>
+    <h1>수고했어요.<br><em>잘 했어요.</em></h1>
+    <p class="sub">2시간 동안 영문법 한 바퀴를 다 돌았습니다. 다 외울 필요 없어요. 그냥 "이런 게 있었지" 하고 영어를 만날 때마다 돌아와서 확인하세요. 그게 진짜 공부예요. 시작이 반이고, 여기까지 온 거 자체가 큰 거예요.</p>
+    <div class="meta">
+      <span>NEXT · <b>실전 회화</b></span>
+      <span>NEXT · <b>듣기 훈련</b></span>
+      <span>NEXT · <b>매일 5분</b></span>
+    </div>
+  </section>
+
+
+  <!-- HUD -->
+  <div class="hud">
+    <button id="prev" aria-label="Previous">‹</button>
+    <button class="toc-btn" id="tocBtn" aria-label="TOC">TOC</button>
+    <span class="counter"><span id="cur">1</span> / <span id="tot">100</span></span>
+    <button id="next" aria-label="Next">›</button>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+
+  // Inject slide number + tag on every slide
+  slides.forEach((s, i) => {
+    const num = document.createElement('div');
+    num.className = 'slide-num';
+    num.textContent = String(i+1).padStart(3,'0');
+    s.appendChild(num);
+    const tag = s.dataset.tag;
+    if(tag){
+      const t = document.createElement('div');
+      t.className = 'slide-tag';
+      t.textContent = tag;
+      s.appendChild(t);
+    }
+  });
+
+  document.getElementById('tot').textContent = total;
+  const cur = document.getElementById('cur');
+  const progress = document.getElementById('progress');
+
+  function go(n){
+    idx = Math.max(0, Math.min(total-1, n));
+    slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+    cur.textContent = idx+1;
+    progress.style.width = ((idx+1)/total*100) + '%';
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+
+  document.getElementById('next').onclick = ()=>go(idx+1);
+  document.getElementById('prev').onclick = ()=>go(idx-1);
+  document.getElementById('tocBtn').onclick = ()=>go(1); // jump to TOC page 1 (slide index 1)
+
+  // TOC item click navigation
+  document.querySelectorAll('.toc-item[data-goto]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const target = parseInt(el.dataset.goto, 10);
+      if(!isNaN(target)) go(target - 1); // 1-based to 0-based
+    });
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown') {e.preventDefault();go(idx+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp') {e.preventDefault();go(idx-1)}
+    if(e.key==='Home') {e.preventDefault();go(0)}
+    if(e.key==='End') {e.preventDefault();go(total-1)}
+    if(e.key==='t'||e.key==='T') {e.preventDefault();go(1)} // TOC shortcut
+  });
+
+  // Touch swipe
+  let sx=0, sy=0;
+  document.addEventListener('touchstart', e=>{
+    sx=e.touches[0].clientX;
+    sy=e.touches[0].clientY;
+  });
+  document.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    // only horizontal swipes (avoid scrolling)
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){
+      go(idx + (dx<0?1:-1));
+    }
+  });
+
+  go(0);
+</script>
+</body>
+</html>
